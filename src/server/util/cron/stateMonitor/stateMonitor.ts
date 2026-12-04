@@ -2,13 +2,11 @@ import { Entry, EntryStateChange } from '@dbmodels'
 import { Op } from 'sequelize'
 
 import { ENTRY_STATES } from '@common/entryStates'
-import { expertGroupEmail } from '@config'
+import { STATE_MONITOR_RECIPIENTS } from '@config'
+import { PRODUCTION_URL } from '@userconfig'
 import logger from '../../logger'
 import scheduleCronJob from '../schedule'
 import sendEmail from '../../mailer'
-
-const RECIPIENTS = ['matti.luukkainen@helsinki.fi', expertGroupEmail]
-const APP_URL = 'risk-i.helsinki.fi'
 
 const weeksAgo = (weeks: number): Date => {
   const date = new Date()
@@ -21,7 +19,7 @@ const isFirstMondayOfMonth = (): boolean => {
   return now.getDay() === 1 && now.getDate() <= 7
 }
 
-const entryLink = (entryId: number): string => `https://${APP_URL}/admin/entry/${entryId}`
+const entryLink = (entryId: number): string => `${PRODUCTION_URL}/admin/entry/${entryId}`
 
 const formatEntryLine = (entry: Entry): string => {
   const projectName: string = entry.data?.answers?.[3] ?? `Entry #${entry.id}`
@@ -67,7 +65,7 @@ const runPendingCheck = async (): Promise<void> => {
   const text = `<p>Seuraavien riskiarvioiden luomisesta on kulunut yli kaksi viikkoa:</p><ul>${lines}</ul>`
 
   logger.info(`stateMonitor: sending PENDING alert for ${entries.length} entries`)
-  await sendEmail(RECIPIENTS, text, subject)
+  await sendEmail(STATE_MONITOR_RECIPIENTS, text, subject)
 }
 
 const getExpertGroupEntries = async (): Promise<Entry[]> => {
@@ -108,7 +106,7 @@ export const runExpertGroupCheck = async (): Promise<void> => {
   const text = `<p>Seuraavien riskiarvioiden käsittely on kestänyt jo yli neljä viikkoa:</p><ul>${lines}</ul>`
 
   logger.info(`stateMonitor: sending EXPERT_GROUP alert for ${entries.length} entries`)
-  await sendEmail(RECIPIENTS, text, subject)
+  await sendEmail(STATE_MONITOR_RECIPIENTS, text, subject)
 }
 
 export const runCombinedReport = async (): Promise<void> => {
@@ -137,7 +135,7 @@ export const runCombinedReport = async (): Promise<void> => {
   logger.info(
     `stateMonitor: sending combined report (pending=${pendingEntries.length}, expertGroup=${expertEntries.length})`
   )
-  await sendEmail(RECIPIENTS, text, subject)
+  await sendEmail(STATE_MONITOR_RECIPIENTS, text, subject)
 }
 
 export const run = async (): Promise<void> => {

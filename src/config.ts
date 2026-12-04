@@ -59,6 +59,13 @@ export const {
   LOCATION_KEY,
 } = Object.assign(defaults, implementationSpecific)
 
+// Email recipients
+export const ADMIN_NOTIFICATION_EMAIL = 'matti.luukkainen@helsinki.fi'
+// Bypasses CONTROL_REPORT_CHECK_DISABLED
+export const CONTROL_CHECK_PILOT_EMAIL = 'matti.luukkainen@helsinki.fi'
+export const NON_PRODUCTION_PENDING_EMAIL = 'markus.laitinen@helsinki.fi'
+export const STATE_MONITOR_RECIPIENTS = [ADMIN_NOTIFICATION_EMAIL, expertGroupEmail]
+
 //
 export const SENTRY_DNS = 'https://64dd6a17eea106fe721e79664269a1b1@toska.it.helsinki.fi/12'
 export const SENTRY_DNS_FRONTEND = 'https://ef339d600209fafb712e65773c1b4644@toska.it.helsinki.fi/17'

@@ -1,6 +1,13 @@
 import { ENTRY_STATES } from '@common/entryStates'
 import { getRiskParts } from '@common/getRiskParts'
-import { expertGroupEmail, inProduction } from '@config'
+import {
+  ADMIN_NOTIFICATION_EMAIL,
+  CONTROL_CHECK_PILOT_EMAIL,
+  FULL_URL,
+  NON_PRODUCTION_PENDING_EMAIL,
+  expertGroupEmail,
+  inProduction,
+} from '@config'
 import { CONTROL_REPORT_CHECK_DISABLED } from './config'
 import sendEmail from './mailer'
 import i18n from './i18n'
@@ -9,47 +16,31 @@ import logger from './logger'
 import type { RiskData } from '@types'
 import { Entry, User } from '@dbmodels'
 
-const HIGH_RISK_COUNTRY_CODES = ['IL', 'RU', 'BY']
-
 export const controlRaportCheck = (
   data: RiskData,
   testVersion = false
 ): { state: string | undefined; parts: string[] } => {
-  //console.log(JSON.stringify(data, null, 2))
-
-  const totalRisk = (data as any)?.risks?.find((r: any) => r.id === 'total')?.level
-  const total = totalRisk > 2
-
-  const economicRisk = (data as any)?.risks?.find((r: any) => r.id === 'economic')?.level
-  const highEconomicRisk = economicRisk === 3
-
-  const ethicalRisk = (data as any)?.risks?.find((r: any) => r.id === 'ethical')?.level
-  const highEthicalRisk = ethicalRisk >= 2
-
-  const dualUseRisk = (data as any)?.risks?.find((r: any) => r.id?.includes('dualUse'))?.level
-  const highDualUseRisk = dualUseRisk === 3
-
-  const highGdprRisk = data.country?.some(c => c.gdpr === 3) ?? false
-
-  const allCountries = [...(data.country ?? []), ...(data.multilateralCountries ?? [])]
-  const highRiskCountry = allCountries.some(c => HIGH_RISK_COUNTRY_CODES.includes(c.code))
-
-  const shouldBePending =
-    total || highEconomicRisk || highEthicalRisk || highDualUseRisk || highGdprRisk || highRiskCountry
-
-  const parts = getRiskParts(data)
+  const exceededThresholds = getRiskParts(data)
+  const shouldBePending = exceededThresholds.length > 0
   const calculatedState = shouldBePending ? ENTRY_STATES.PENDING : undefined
 
   const responsibleMail = data.answers?.['2']?.email
 
-  const doNotSetState =
-    testVersion || (CONTROL_REPORT_CHECK_DISABLED && responsibleMail !== 'matti.luukkainen@helsinki.fi')
+  const doNotSetState = testVersion || (CONTROL_REPORT_CHECK_DISABLED && responsibleMail !== CONTROL_CHECK_PILOT_EMAIL)
 
   return {
     state: doNotSetState ? undefined : calculatedState,
-    parts,
+    parts: exceededThresholds,
   }
 }
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 
 const COLLABORATION_FORM_LABELS: Record<string, string> = {
   research: 'Tutkimusyhteistyö',
@@ -62,31 +53,27 @@ const COLLABORATION_FORM_LABELS: Record<string, string> = {
   otherCollaboration: 'Muu',
 }
 
-export const sendPendingEntryEmail = async (entryId: number, parts: string[], riskData: RiskData) => {
-  const recipients = ['matti.luukkainen@helsinki.fi']
+export const sendPendingEntryEmail = async (entryId: number, exceededThresholds: string[], riskData: RiskData) => {
+  const recipients = [ADMIN_NOTIFICATION_EMAIL]
   if (inProduction) {
     if (!CONTROL_REPORT_CHECK_DISABLED) {
       recipients.push(expertGroupEmail)
     }
   } else {
-    recipients.push('markus.laitinen@helsinki.fi')
+    recipients.push(NON_PRODUCTION_PENDING_EMAIL)
   }
 
-  const BASE_URL = inProduction
-    ? 'https://risk-i.helsinki.fi/admin/entry'
-    : 'https://riksutin.ext.ocp-test-0.k8s.it.helsinki.fi/admin/entry'
-  const url = `${BASE_URL}/${entryId}`
+  const url = `${FULL_URL}/admin/entry/${entryId}`
   const t = i18n.getFixedT('fi')
-  const partsListHtml = parts.map(p => `<li>${t(p)}</li>`).join('')
+  const exceededThresholdsHtml = exceededThresholds.map(p => `<li>${t(p)}</li>`).join('')
 
-  const projectName: string = riskData.answers[3] ?? ''
+  const projectName: string = escapeHtml(riskData.answers[3] ?? '')
   const collaborationForms: string[] = Array.isArray(riskData.answers[11]) ? riskData.answers[11] : []
   const collaborationFormsHtml = collaborationForms.map(f => `<li>${COLLABORATION_FORM_LABELS[f] ?? f}</li>`).join('')
   const hasExternalFunding = riskData.answers[13] === 'externalFunding'
-  const funder: string = riskData.answers[32] ?? ''
-  const ethicalRisk = (riskData as any)?.risks?.find((r: any) => r.id === 'ethical')?.level
-  const hasEthicalRisk = ethicalRisk >= 2
-  const ethicalRiskDescription: string = riskData.answers[33] ?? ''
+  const funder: string = escapeHtml(riskData.answers[32] ?? '')
+  const hasEthicalRisk = exceededThresholds.includes('riskComponent:ethicalRisk')
+  const ethicalRiskDescription: string = escapeHtml(riskData.answers[33] ?? '')
 
   const text = [
     '<p>Uusi tarkastelua vaativa riskiarvio on luotu.</p>',
@@ -94,7 +81,7 @@ export const sendPendingEntryEmail = async (entryId: number, parts: string[], ri
     `<p><strong>Yhteistyön muodot:</strong></p><ul>${collaborationFormsHtml}</ul>`,
     hasExternalFunding ? `<p><strong>Rahoittaja:</strong> ${funder}</p>` : '',
     hasEthicalRisk ? `<p><strong>Eettisen riskin kuvaus:</strong> ${ethicalRiskDescription}</p>` : '',
-    `<p><strong>Ylittyvät kynnysarvot:</strong></p><ul>${partsListHtml}</ul>`,
+    `<p><strong>Ylittyvät kynnysarvot:</strong></p><ul>${exceededThresholdsHtml}</ul>`,
     `<p>Tarkastele riskiarviota osoitteessa: <a href="${url}">${url}</a></p>`,
   ].join('')
 
@@ -118,9 +105,7 @@ const getFillerRecipients = async (entry: Entry): Promise<string[]> => {
   return recipients.filter(r => !EXCLUDED_RECIPIENTS.includes(r))
 }
 
-const USER_BASE_URL = inProduction
-  ? 'https://risk-i.helsinki.fi/user'
-  : 'https://riksutin.ext.ocp-test-0.k8s.it.helsinki.fi/user'
+const USER_BASE_URL = `${FULL_URL}/user`
 
 export const sendControlReportStartedEmail = async (entry: Entry) => {
   const recipients = await getFillerRecipients(entry)
