@@ -46,7 +46,7 @@ const EditEntry = ({ isAdminView = false }: { isAdminView?: boolean }) => {
   // For HY: Initialize tuhatProjectExists based on saved value or TUHAT data
   if (entry && !defaultValues.tuhatProjectExists) {
     // Only set if not already saved in answers
-    const hasTuhatData = (entry as any).tuhatData && Object.keys((entry as any).tuhatData).length > 0
+    const hasTuhatData = entry.tuhatData && Object.keys(entry.tuhatData).length > 0
     if (hasTuhatData) {
       defaultValues.tuhatProjectExists = 'tuhatOptionPositive'
     } else if (defaultValues['3']) {
@@ -82,7 +82,7 @@ const EditEntry = ({ isAdminView = false }: { isAdminView?: boolean }) => {
       values[28] = values[28] ?? [NO_SELECTION]
 
       if (!values.tuhatProjectExists) {
-        const hasTuhatData = (entry as any).tuhatData && Object.keys((entry as any).tuhatData).length > 0
+        const hasTuhatData = entry.tuhatData && Object.keys(entry.tuhatData).length > 0
         if (hasTuhatData) {
           values.tuhatProjectExists = 'tuhatOptionPositive'
         } else if (values['3']) {
@@ -122,7 +122,7 @@ const EditEntry = ({ isAdminView = false }: { isAdminView?: boolean }) => {
     }
 
     setSubmitButtonLoading(true)
-    const tuhatData = (entry as any).tuhatData ?? {}
+    const tuhatData = entry.tuhatData ?? {}
 
     // if multilateral and hyCordinator, some questions have hardcoded answers
     if (hyCordMultilat) {

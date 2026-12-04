@@ -17,9 +17,10 @@ Result.belongsTo(Survey)
 Survey.hasMany(Result)
 
 Entry.belongsTo(Survey)
-Survey.hasMany(Result)
+Survey.hasMany(Entry)
 Entry.belongsTo(User)
 User.hasMany(Entry)
+Entry.belongsTo(User, { as: 'owner', foreignKey: 'ownerId' })
 
 Entry.hasMany(ControlReport, { foreignKey: 'entryId', as: 'controlReports' })
 ControlReport.belongsTo(Entry, { foreignKey: 'entryId' })
