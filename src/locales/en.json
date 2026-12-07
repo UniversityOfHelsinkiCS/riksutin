@@ -163,7 +163,8 @@
     "editingEntryInfo": "Editing entry from {{date}} {{time}}.",
     "previousUpdates": "This entry has {{count}} previous updates.",
     "entryLockedError": "This entry is locked and can no longer be edited.",
-    "entryExpiredError": "This entry has expired and can no longer be edited."
+    "entryExpiredError": "This entry has expired and can no longer be edited.",
+    "ownerChangedNoAccess": "The entry's owner was changed, so you no longer have access to it."
   },
   "admin": {
     "summaryTab": "Summary",

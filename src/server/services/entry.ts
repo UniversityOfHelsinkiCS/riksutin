@@ -5,8 +5,7 @@ import { Op } from 'sequelize'
 
 import NotFoundError from '../errors/NotFoundError'
 import UnauthorizedError from '../errors/UnauthorizedError'
-import { EmployeeResponse } from '@routes/types'
-import { OWNER_QUESTION_ID } from '@common/owner'
+import { OWNER_QUESTION_ID, getOwnerUsername, type OwnerAnswer } from '@common/owner'
 
 export const getEntries = async (): Promise<Entry[]> => {
   const entries = await Entry.findAll({
@@ -74,37 +73,36 @@ export const getEntry = async (entryId: string, userId: string): Promise<Entry> 
   return entry
 }
 
+export const resolveOwnerId = async (ownerAnswer: unknown, fallbackUserId: string): Promise<string> => {
+  const username = getOwnerUsername(ownerAnswer)
+  if (!username) {
+    return fallbackUserId
+  }
+
+  const existing = await User.findByPk(username)
+  if (existing) {
+    return existing.id
+  }
+
+  const { firstName, lastName, email } = ownerAnswer as OwnerAnswer
+  const created = await User.create({
+    id: username,
+    username,
+    firstName,
+    lastName,
+    email,
+    language: '',
+    lastLoggedIn: new Date(),
+    isAdmin: false,
+  })
+  return created.id
+}
+
 export const createEntry = async (userId: string, surveyId: string, body: EntryValues) => {
   const { data, tuhatData, testVersion, language, state } = body
   const sessionToken = ''
 
-  let ownerId = ''
-  if (!data.answers[OWNER_QUESTION_ID]) {
-    ownerId = userId
-  } else {
-    const { username, firstName, lastName, email }: EmployeeResponse = data.answers[OWNER_QUESTION_ID]
-
-    ownerId =
-      (
-        await User.findOne({
-          where: {
-            id: username,
-          },
-        })
-      )?.id ??
-      (
-        await User.create({
-          id: username,
-          username,
-          firstName,
-          lastName,
-          email,
-          language: '',
-          lastLoggedIn: new Date(),
-          isAdmin: false,
-        })
-      ).id
-  }
+  const ownerId = await resolveOwnerId(data.answers[OWNER_QUESTION_ID], userId)
 
   const newEntry = await Entry.create({
     surveyId: Number(surveyId),

@@ -424,6 +424,105 @@ test.describe('api', () => {
     expect(Object.keys(entry.data.answers['2']).sort()).toStrictEqual(['email', 'firstName', 'lastName', 'username'])
     expect(entry.data.country[0].universities).toBeNull()
   })
+
+  test.describe('owner sync on edit', () => {
+    const normalOwner = {
+      username: 'normaltestuser',
+      firstName: 'Matti',
+      lastName: 'Luukkainen',
+      email: 'matti.luukkainen@helsinki.fi',
+    }
+
+    const ownerPayload = (owner: unknown, projectName = 'Owner Sync Project') => ({
+      data: {
+        '1': 'Testi Kayttaja',
+        '2': owner,
+        '3': projectName,
+        '4': 'bilateral',
+        '6': 'university',
+        '8': 'Sweden',
+        '9': 'partner',
+        '10': 'agreementDone',
+        '11': ['education'],
+        '12': 'mediumDuration',
+        '13': 'noExternalFunding',
+        '16': 'mediumBudget',
+        '17': 'noTransferPersonalData',
+        '20': 'Ahlobait University',
+        '23': 'noTransferMilitaryKnowledge',
+        '24': 'successfulCollaboration',
+        '25': 'noEthicalIssues',
+        faculty: 'H40',
+        unit: 'H528',
+        tuhatProjectExists: 'tuhatOptionNegative',
+      },
+      tuhatData: {},
+    })
+
+    const post = (body: unknown) =>
+      fetch(`${baseUrl}/api/entries/1`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+
+    const put = (entryId: number, body: unknown) =>
+      fetch(`${baseUrl}/api/entries/${entryId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+
+    test.afterEach(async () => {
+      await fetch(`${baseUrl}/api/mock/user?type=normal`)
+    })
+
+    test('changing the owner gives the new owner access', async () => {
+      await fetch(`${baseUrl}/api/mock/user?type=admin`)
+
+      const createResponse = await post(ownerPayload(testUser))
+      expect(createResponse.status).toBe(201)
+      const created = await createResponse.json()
+      expect(created.ownerId).toBe('testuser')
+
+      const putResponse = await put(created.id, ownerPayload(normalOwner))
+      expect(putResponse.status).toBe(200)
+      const updated = await putResponse.json()
+      expect(updated.ownerId).toBe('normaltestuser')
+
+      await fetch(`${baseUrl}/api/mock/user?type=normal`)
+      const getResponse = await fetch(`${baseUrl}/api/entries/${created.id}`)
+      expect(getResponse.status).toBe(200)
+    })
+
+    test('unrelated edit keeps the owner', async () => {
+      await fetch(`${baseUrl}/api/mock/user?type=normal`)
+
+      const createResponse = await post(ownerPayload(testUser))
+      expect(createResponse.status).toBe(201)
+      const created = await createResponse.json()
+      expect(created.ownerId).toBe('testuser')
+
+      const putResponse = await put(created.id, ownerPayload(testUser, 'Renamed Project'))
+      expect(putResponse.status).toBe(200)
+      const updated = await putResponse.json()
+      expect(updated.ownerId).toBe('testuser')
+    })
+
+    test('string owner answer keeps the creator as owner', async () => {
+      await fetch(`${baseUrl}/api/mock/user?type=normal`)
+
+      const createResponse = await post(ownerPayload('Some Name'))
+      expect(createResponse.status).toBe(201)
+      const created = await createResponse.json()
+      expect(created.ownerId).toBe('normaltestuser')
+
+      const putResponse = await put(created.id, ownerPayload('Some Name', 'Renamed Project'))
+      expect(putResponse.status).toBe(200)
+      const updated = await putResponse.json()
+      expect(updated.ownerId).toBe('normaltestuser')
+    })
+  })
 })
 
 test.describe('riskiapi', () => {

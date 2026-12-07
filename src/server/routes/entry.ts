@@ -7,7 +7,8 @@ import { riskReEvaluation } from '../util/cron/riskReEvaluation/riskReEvaluation
 import createRiskData, { appendHistorySnapshot } from '../util/algorithm/riskData'
 import { getUserDisplayName } from '../util/user'
 import adminHandler from '../middleware/admin'
-import { createEntry, getEntries, getEntry, getUserEntries } from '../services/entry'
+import { createEntry, getEntries, getEntry, getUserEntries, resolveOwnerId } from '../services/entry'
+import { OWNER_QUESTION_ID, getOwnerUsername } from '@common/owner'
 import {
   controlRaportCheck,
   sendPendingEntryEmail,
@@ -165,10 +166,18 @@ entryRouter.put('/:entryId', async (req: RequestWithUser, res: any) => {
 
   const updatedRiskData = appendHistorySnapshot(entry.data, riskData, previousVersionTimestamp)
 
+  // move ownership only when this edit changed the owner
+  const newOwnerAnswer = riskData.answers[OWNER_QUESTION_ID]
+  const newOwnerUsername = getOwnerUsername(newOwnerAnswer)
+  const ownerChanged =
+    newOwnerUsername && newOwnerUsername !== getOwnerUsername(entry.data.answers?.[OWNER_QUESTION_ID])
+  const ownerId = ownerChanged ? await resolveOwnerId(newOwnerAnswer, entry.ownerId) : entry.ownerId
+
   await entry.update({
     data: updatedRiskData,
     tuhatData,
     testVersion,
+    ownerId,
     ...(entry.state == null ? { state: entryState } : {}),
   })
 

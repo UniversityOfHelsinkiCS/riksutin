@@ -13,6 +13,7 @@ import useSurvey from '../../hooks/useSurvey'
 import usePersistForm from '../../hooks/usePersistForm'
 import { useUpdateEntryMutation } from '../../hooks/useSaveEntryMutation'
 import { useEntry } from '../../hooks/useEntry'
+import useLoggedInUser from '../../hooks/useLoggedInUser'
 
 import HelloBanner from './HelloBanner'
 import RenderSurvey from './RenderSurvey'
@@ -30,6 +31,7 @@ const EditEntry = ({ isAdminView = false }: { isAdminView?: boolean }) => {
   const { results } = useResults(survey?.id)
   const { t } = useTranslation()
   const mutation = useUpdateEntryMutation(entryId)
+  const { user } = useLoggedInUser()
 
   const [submitButtonLoading, setSubmitButtonLoading] = useState(false)
   const [saveAsTestVersion, setSaveAsTestVersion] = useState(entry?.testVersion ?? false)
@@ -134,10 +136,17 @@ const EditEntry = ({ isAdminView = false }: { isAdminView?: boolean }) => {
 
     const submittedData = { formData: data, tuhatData, testVersion: saveAsTestVersion }
     try {
-      await mutation.mutateAsync(submittedData)
+      const updatedEntry = await mutation.mutateAsync(submittedData)
       sessionStorage.clear()
       enqueueSnackbar(t('common:updateSuccess'), { variant: 'success' })
-      navigate(entryPath)
+      const canStillView =
+        Boolean(user?.isAdmin) || updatedEntry.userId === user?.id || updatedEntry.ownerId === user?.id
+      if (canStillView) {
+        navigate(entryPath)
+      } else {
+        enqueueSnackbar(t('editEntry:ownerChangedNoAccess'), { variant: 'info' })
+        navigate('/')
+      }
       window.scrollTo(0, 0)
     } catch (error) {
       // eslint-disable-next-line no-console

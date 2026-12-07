@@ -15,6 +15,9 @@ export const toOwnerAnswer = <T>(value: T): OwnerAnswer | T => {
   return { username, firstName, lastName, email }
 }
 
+export const getOwnerUsername = (value: unknown): string | undefined =>
+  isPlainObject(value) && typeof value.username === 'string' && value.username ? value.username : undefined
+
 export const formatOwner = (value: unknown): string => {
   if (isPlainObject(value)) {
     return `${value.firstName} ${value.lastName} (${value.email})`
