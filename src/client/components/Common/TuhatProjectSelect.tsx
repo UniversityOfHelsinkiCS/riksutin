@@ -22,6 +22,7 @@ import useTuhatProjects from '../../hooks/useTuhatProjects'
 
 import styles from '../../styles'
 import { TUHAT_DATA_STORAGE_KEY } from '@config'
+import { OWNER_QUESTION_ID } from '@common/owner'
 
 const { cardStyles } = styles
 
@@ -49,9 +50,11 @@ const collabProjectOptions = [
 const SelectTuhatProject = ({ control, question, watch }: InputProps) => {
   const { t, i18n } = useTranslation()
   const { language } = i18n
-  const [projectOwnerId, setProjectOwnerId] = useState<string>(watch?.('2')?.username ? watch('2').username : '')
+  const [projectOwnerId, setProjectOwnerId] = useState<string>(
+    watch?.(OWNER_QUESTION_ID)?.username ? watch(OWNER_QUESTION_ID).username : ''
+  )
   const { tuhatProjects, isLoading: tuhatProjectsLoading } = useTuhatProjects(projectOwnerId)
-  const projectOwnerField = watch?.('2') ?? ''
+  const projectOwnerField = watch?.(OWNER_QUESTION_ID) ?? ''
   useEffect(() => {
     if (projectOwnerField) {
       setProjectOwnerId(projectOwnerField.username)

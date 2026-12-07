@@ -24,6 +24,7 @@ import { extraOrganisations } from '@common/organisations'
 import createTableData from './utils'
 import { getEntryStateColor, getEntryStateLabel, getEntryStateSx } from '@common/entryStates'
 import { getRiskParts } from '@common/getRiskParts'
+import { OWNER_QUESTION_ID } from '@common/owner'
 
 import type { TableValues } from './utils'
 
@@ -217,7 +218,7 @@ const Table = ({ tableValues, questionTitles, isOutdated, entries }: TableProps)
     'dualUse',
     'gdpr',
     '1',
-    '2',
+    OWNER_QUESTION_ID,
   ]
 
   const [columnOrder, setColumnOrder] = useState([

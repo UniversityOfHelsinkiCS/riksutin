@@ -4,6 +4,7 @@ import type { FacultyOrUnit, FormValues, Locales, Question } from '@types'
 import type { Survey } from '@client/types'
 
 import { extraOrganisations } from '@common/organisations'
+import { formatOwner, OWNER_QUESTION_ID } from '@common/owner'
 
 import { useComponents } from './context'
 
@@ -121,11 +122,8 @@ const RenderAnswers = ({
                         : currentQuestion.title[language as keyof Locales]}
                   </Typography>
                   <Typography>
-                    {answers[currentQuestion.id] &&
-                    currentQuestion.id === 2 &&
-                    typeof answers[currentQuestion.id] === 'object' &&
-                    !Array.isArray(answers[currentQuestion.id])
-                      ? `${answers[currentQuestion.id].firstName} ${answers[currentQuestion.id].lastName} (${answers[currentQuestion.id].email})`
+                    {String(currentQuestion.id) === OWNER_QUESTION_ID
+                      ? formatOwner(answers[currentQuestion.id])
                       : ((answers[currentQuestion.id] as string) ?? '')}
                   </Typography>
                 </Div>
@@ -169,7 +167,7 @@ const RenderAnswers = ({
                 </Typography>
               </Div>
             )}
-            {currentQuestion.id === 2 && (
+            {String(currentQuestion.id) === OWNER_QUESTION_ID && (
               <Div style={{ margin: '16px' }} id="question-3">
                 <Typography style={{ fontWeight: '800' }}>{t('unitSelect:title')}</Typography>
                 <Typography>{parsedUnit}</Typography>

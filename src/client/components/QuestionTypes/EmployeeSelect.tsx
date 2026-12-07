@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Locales } from '@types'
 import type { InputProps } from '@client/types'
+import { formatOwner } from '@common/owner'
 
 import useEmployee from '../../hooks/useEmployeeData'
 import ShowMore from '../Common/ShowMore'
@@ -64,9 +65,7 @@ const EmployeeSelect = ({ control, question, watch }: InputProps) => {
                     disablePortal
                     id={`select-${question.id.toString()}`}
                     options={employees}
-                    getOptionLabel={(option: Option | null) =>
-                      option ? `${option.firstName} ${option.lastName} (${option.email})` : ''
-                    }
+                    getOptionLabel={(option: Option | null) => formatOwner(option)}
                     noOptionsText={t('questions:startWriting')}
                     loadingText={<LoadingProgress />}
                     onChange={(e, data) => onChange(data)}

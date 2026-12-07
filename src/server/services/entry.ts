@@ -6,6 +6,7 @@ import { Op } from 'sequelize'
 import NotFoundError from '../errors/NotFoundError'
 import UnauthorizedError from '../errors/UnauthorizedError'
 import { EmployeeResponse } from '@routes/types'
+import { OWNER_QUESTION_ID } from '@common/owner'
 
 export const getEntries = async (): Promise<Entry[]> => {
   const entries = await Entry.findAll({
@@ -78,10 +79,10 @@ export const createEntry = async (userId: string, surveyId: string, body: EntryV
   const sessionToken = ''
 
   let ownerId = ''
-  if (!data.answers['2']) {
+  if (!data.answers[OWNER_QUESTION_ID]) {
     ownerId = userId
   } else {
-    const { username, firstName, lastName, email }: EmployeeResponse = data.answers['2']
+    const { username, firstName, lastName, email }: EmployeeResponse = data.answers[OWNER_QUESTION_ID]
 
     ownerId =
       (

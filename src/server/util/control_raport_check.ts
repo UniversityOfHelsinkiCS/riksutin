@@ -1,5 +1,6 @@
 import { ENTRY_STATES } from '@common/entryStates'
 import { getRiskParts } from '@common/getRiskParts'
+import { OWNER_QUESTION_ID } from '@common/owner'
 import {
   ADMIN_NOTIFICATION_EMAIL,
   CONTROL_CHECK_PILOT_EMAIL,
@@ -24,7 +25,7 @@ export const controlRaportCheck = (
   const shouldBePending = exceededThresholds.length > 0
   const calculatedState = shouldBePending ? ENTRY_STATES.PENDING : undefined
 
-  const responsibleMail = data.answers?.['2']?.email
+  const responsibleMail = data.answers?.[OWNER_QUESTION_ID]?.email
 
   const doNotSetState = testVersion || (CONTROL_REPORT_CHECK_DISABLED && responsibleMail !== CONTROL_CHECK_PILOT_EMAIL)
 

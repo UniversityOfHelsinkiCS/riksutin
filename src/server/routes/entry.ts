@@ -5,6 +5,7 @@ import z from 'zod'
 import { Entry, ControlReport, EntryStateChange } from '@dbmodels'
 import { riskReEvaluation } from '../util/cron/riskReEvaluation/riskReEvaluation'
 import createRiskData, { appendHistorySnapshot } from '../util/algorithm/riskData'
+import { getUserDisplayName } from '../util/user'
 import adminHandler from '../middleware/admin'
 import { createEntry, getEntries, getEntry, getUserEntries } from '../services/entry'
 import {
@@ -172,7 +173,7 @@ entryRouter.put('/:entryId', async (req: RequestWithUser, res: any) => {
   })
 
   if (shouldTriggerControl) {
-    const changedBy = [req.user?.firstName, req.user?.lastName].filter(Boolean).join(' ') || req.user?.username
+    const changedBy = getUserDisplayName(req.user)
     await EntryStateChange.create({
       entryId: Number(entryId),
       fromState: FROM_STATE_FORM_EDIT,
@@ -225,11 +226,11 @@ entryRouter.post('/:entryId/control-report', adminHandler, async (req: RequestWi
     entryId: Number(entryId),
     text,
     adminOnly,
-    createdBy: [req.user.firstName, req.user.lastName].filter(Boolean).join(' ') || req.user.username,
+    createdBy: getUserDisplayName(req.user),
   })
 
   if (entry.state === ENTRY_STATES.PENDING) {
-    const changedBy = [req.user.firstName, req.user.lastName].filter(Boolean).join(' ') || req.user.username
+    const changedBy = getUserDisplayName(req.user)
     await entry.update({ state: ENTRY_STATES.EXPERT_GROUP })
     await EntryStateChange.create({
       entryId: Number(entryId),
@@ -319,7 +320,7 @@ entryRouter.post('/:entryId/set-pending', adminHandler, async (req: RequestWithU
     return res.status(400).send('Entry already has a state set')
   }
 
-  const changedBy = [req.user.firstName, req.user.lastName].filter(Boolean).join(' ') || req.user.username
+  const changedBy = getUserDisplayName(req.user)
 
   await entry.update({ state: ENTRY_STATES.PENDING })
   await EntryStateChange.create({
@@ -351,7 +352,7 @@ entryRouter.patch('/:entryId/state', adminHandler, async (req: RequestWithUser, 
   await entry.update({ state: toState })
 
   if (toState !== null) {
-    const changedBy = [req.user.firstName, req.user.lastName].filter(Boolean).join(' ') || req.user.username
+    const changedBy = getUserDisplayName(req.user)
     await EntryStateChange.create({
       entryId: Number(entryId),
       fromState,

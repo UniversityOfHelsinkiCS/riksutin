@@ -6,6 +6,7 @@ import { Box, Typography, TextField } from '@mui/material'
 
 import type { Locales, PossibleChoiceTypes, Question } from '@types'
 import type { InputProps } from '@client/types'
+import { OWNER_QUESTION_ID } from '@common/owner'
 
 import MultiChoice from '../QuestionTypes/MultiChoice'
 import SingleChoice from '../QuestionTypes/SingleChoice'
@@ -169,7 +170,7 @@ const RenderQuestion = ({ control, watch, question, questions, language }: Input
     return <SelectTuhatProject control={control} question={question} watch={watch} />
   }
 
-  if (question.id === 2 && ORGANISATION_ID !== 'hy') {
+  if (String(question.id) === OWNER_QUESTION_ID && ORGANISATION_ID !== 'hy') {
     return <UnitSelect control={control} />
   }
 
@@ -215,7 +216,7 @@ const RenderQuestion = ({ control, watch, question, questions, language }: Input
         </QuestionType>
       </Box>
       {question.id === 1 && <FacultySelect control={control} />}
-      {question.id === 2 && <UnitSelect control={control} />}
+      {String(question.id) === OWNER_QUESTION_ID && <UnitSelect control={control} />}
     </Box>
   )
 }

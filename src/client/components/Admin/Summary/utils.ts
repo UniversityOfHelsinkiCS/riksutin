@@ -1,5 +1,6 @@
 import type { FacultyOrUnit, Question } from '@types'
 import type { Entry } from '@client/types'
+import { formatOwner, OWNER_QUESTION_ID } from '@common/owner'
 
 export type TableValues = {
   [key: string]: string | undefined
@@ -29,9 +30,7 @@ const createTableData = (entries: Entry[], questions: Question[], faculties: Fac
     const formData = Object.fromEntries(
       questionIds.map(id => [
         id,
-        entry.data.answers[id] && id === 2
-          ? `${entry.data.answers[id].firstName} ${entry.data.answers[id].lastName} (${entry.data.answers[id].email})`
-          : (entry.data.answers[id] ?? ''),
+        String(id) === OWNER_QUESTION_ID ? formatOwner(entry.data.answers[id]) : (entry.data.answers[id] ?? ''),
       ])
     )
 
