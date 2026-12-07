@@ -11,6 +11,7 @@ import {
 } from '@config'
 import { CONTROL_REPORT_CHECK_DISABLED } from './config'
 import sendEmail from './mailer'
+import escapeHtml from './escapeHtml'
 import i18n from './i18n'
 import logger from './logger'
 
@@ -34,14 +35,6 @@ export const controlRaportCheck = (
     parts: exceededThresholds,
   }
 }
-
-const escapeHtml = (value: string): string =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
 
 const COLLABORATION_FORM_LABELS: Record<string, string> = {
   research: 'Tutkimusyhteistyö',
@@ -110,7 +103,7 @@ export const sendControlReportStartedEmail = async (entry: Entry) => {
   }
 
   const language = entry.language === 'fi' ? 'fi' : 'en'
-  const projectName: string = entry.data.answers[3] ?? ''
+  const projectName: string = escapeHtml(entry.data.answers[3] ?? '')
   const url = `${USER_BASE_URL}/${entry.id}`
 
   const content = {
@@ -149,7 +142,7 @@ export const sendStateDecisionEmail = async (entry: Entry, newState: string) => 
   }
 
   const language = entry.language === 'fi' ? 'fi' : 'en'
-  const projectName: string = entry.data.answers[3] ?? ''
+  const projectName: string = escapeHtml(entry.data.answers[3] ?? '')
   const url = `${USER_BASE_URL}/${entry.id}`
 
   const content = {
