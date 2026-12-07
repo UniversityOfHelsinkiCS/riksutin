@@ -93,17 +93,11 @@ export const sendPendingEntryEmail = async (entryId: number, exceededThresholds:
 
 const EXCLUDED_RECIPIENTS = ['testi.kayttaja@example.org']
 
-const getFillerRecipients = async (entry: Entry): Promise<string[]> => {
+export const getFillerRecipients = async (entry: Entry): Promise<string[]> => {
   const creator = await User.findByPk(entry.userId)
   const owner = await User.findByPk(entry.ownerId)
-  const recipients: string[] = []
-  if (creator?.email) {
-    recipients.push(creator.email)
-  }
-  if (owner?.email && owner.id !== creator?.id) {
-    recipients.push(owner.email)
-  }
-  return recipients.filter(r => !EXCLUDED_RECIPIENTS.includes(r))
+  const emails = [creator?.email, owner?.email].filter((email): email is string => Boolean(email))
+  return emails.filter((email, i) => emails.indexOf(email) === i && !EXCLUDED_RECIPIENTS.includes(email))
 }
 
 const USER_BASE_URL = `${FULL_URL}/user`

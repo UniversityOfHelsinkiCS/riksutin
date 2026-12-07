@@ -1,5 +1,8 @@
-import { Entry, User } from '@dbmodels'
+import { Op } from 'sequelize'
+import { Entry } from '@dbmodels'
+import { EXPIRATION_TIME_MS } from '@common/entryStates'
 import logger from '../../logger'
+import { getFillerRecipients } from '../../control_raport_check'
 import scheduleCronJob from '../schedule'
 import createRiskData, { appendHistorySnapshot } from '../../algorithm/riskData'
 import sendAlertEmail from './sendAlertEmail'
@@ -15,42 +18,52 @@ export const riskReEvaluation = async (entry: Entry) => {
   return appendHistorySnapshot(entry.data, reCalculatedData, previousVersionTimestamp)
 }
 
+const reEvaluateEntry = async (entry: Entry) => {
+  const updatedRisks = await riskReEvaluation(entry)
+  if (!updatedRisks) {
+    return
+  }
+
+  const originalTotalRiskLevel = entry.data.risks.find(risk => risk.id === 'total')?.level
+  const updatedTotalRiskLevel = updatedRisks.risks.find(risk => risk.id === 'total')?.level
+
+  if (
+    originalTotalRiskLevel == null ||
+    updatedTotalRiskLevel !== 3 ||
+    updatedTotalRiskLevel <= originalTotalRiskLevel
+  ) {
+    return
+  }
+
+  entry.set('data', updatedRisks)
+  entry.changed('data', true)
+  await entry.save()
+
+  const recipients = await getFillerRecipients(entry)
+  if (recipients.length > 0) {
+    await sendAlertEmail(recipients, entry.data.answers[3], entry.id.toString())
+  }
+}
+
 const run = async () => {
   logger.info('Recalculating data')
-  const entries = await Entry.findAll()
-  entries.forEach(async entry => {
-    const updatedRisks = await riskReEvaluation(entry)
-
-    if (!updatedRisks) {
-      return null
-    }
-
-    const originalTotalRiskLevel = entry.data.risks.find(risk => risk.id === 'total')?.level
-    const updatedTotalRiskLevel = updatedRisks.risks.find(risk => risk.id === 'total')?.level
-
-    try {
-      if (
-        originalTotalRiskLevel != null &&
-        updatedTotalRiskLevel === 3 &&
-        updatedTotalRiskLevel > originalTotalRiskLevel
-      ) {
-        entry.set('data', updatedRisks)
-        entry.changed('data', true)
-        const updatedObject = await entry.save()
-
-        const user = await User.findByPk(entry.userId)
-
-        if (user) {
-          await sendAlertEmail(user.email, entry.data.answers[3], entry.id.toString())
-        }
-        return updatedObject
-      }
-    } catch {
-      logger.error('Updating risks failed')
-    }
-
-    return null
+  const entries = await Entry.findAll({
+    where: {
+      testVersion: false,
+      createdAt: { [Op.gt]: new Date(Date.now() - EXPIRATION_TIME_MS) },
+    },
   })
+  for (const entry of entries) {
+    try {
+      await reEvaluateEntry(entry)
+    } catch (error) {
+      logger.error('Risk recalculation failed', {
+        entryId: entry.id,
+        error: error instanceof Error ? error.stack : String(error),
+      })
+    }
+  }
+  logger.info('Recalculation done')
 }
 
 const startRiskCron = () => {
