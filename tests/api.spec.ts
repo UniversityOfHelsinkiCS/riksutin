@@ -384,6 +384,46 @@ test.describe('api', () => {
     const putError = await putResponse.json()
     expect(putError.error).toContain('Unauthorized')
   })
+
+  test('stores only owner identity fields and no universities', async () => {
+    const payload = {
+      data: {
+        '1': 'Testi Kayttaja',
+        '2': { ...testUser, iamGroups: ['x'], isAdmin: true },
+        '3': 'Sanitised Project',
+        '4': 'bilateral',
+        '6': 'university',
+        '8': 'Afghanistan',
+        '9': 'partner',
+        '10': 'agreementNotDone',
+        '11': ['education'],
+        '12': 'mediumDuration',
+        '13': 'noExternalFunding',
+        '16': 'mediumBudget',
+        '17': 'noTransferPersonalData',
+        '20': 'Kardan University',
+        '23': 'noTransferMilitaryKnowledge',
+        '24': 'noSuccessfulCollaboration',
+        '25': 'noEthicalIssues',
+        faculty: 'H40',
+        unit: 'H528',
+        tuhatProjectExists: 'tuhatOptionNegative',
+      },
+      tuhatData: {},
+    }
+
+    const response = await fetch(`${baseUrl}/api/entries/1`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+
+    expect(response.status).toBe(201)
+    const entry = await response.json()
+
+    expect(Object.keys(entry.data.answers['2']).sort()).toStrictEqual(['email', 'firstName', 'lastName', 'username'])
+    expect(entry.data.country[0].universities).toBeNull()
+  })
 })
 
 test.describe('riskiapi', () => {

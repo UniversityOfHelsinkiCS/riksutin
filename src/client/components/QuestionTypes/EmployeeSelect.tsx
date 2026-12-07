@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Locales } from '@types'
 import type { InputProps } from '@client/types'
-import { formatOwner } from '@common/owner'
+import { formatOwner, toOwnerAnswer } from '@common/owner'
 
 import useEmployee from '../../hooks/useEmployeeData'
 import ShowMore from '../Common/ShowMore'
@@ -34,15 +34,8 @@ const EmployeeSelect = ({ control, question, watch }: InputProps) => {
     return null
   }
 
-  // for requires these values
-  const loggedUserForForm = {
-    ...user,
-    username: user.id,
-    id: user.username,
-  }
-
   const selection = watch ? watch()[question.id] : undefined
-  const meSelected = selection?.username === loggedUserForForm.username
+  const meSelected = selection?.username === user.id
 
   return (
     <>
@@ -90,7 +83,16 @@ const EmployeeSelect = ({ control, question, watch }: InputProps) => {
                   <Button
                     variant="contained"
                     color="primary"
-                    onClick={() => onChange(loggedUserForForm)}
+                    onClick={() =>
+                      onChange(
+                        toOwnerAnswer({
+                          username: user.id,
+                          firstName: user.firstName,
+                          lastName: user.lastName,
+                          email: user.email,
+                        })
+                      )
+                    }
                     sx={{ height: '56px', visibility: meSelected ? 'hidden' : '' }}
                   >
                     {t('questions:fillerIsOwner')}

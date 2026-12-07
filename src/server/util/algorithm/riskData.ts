@@ -1,4 +1,5 @@
 import type { BaseCountry, FormValues, RiskData } from '@types'
+import { OWNER_QUESTION_ID, toOwnerAnswer } from '@common/owner'
 
 import { getQuestions } from '../../services/question'
 import { getCountryData } from '../../routes/country'
@@ -38,9 +39,9 @@ const createRiskData = async (formData: FormValues) => {
   const totalRisk = getTotalRisk(otherRisks, updatedCountryData, formData)
 
   const riskData: RiskData = {
-    answers: formData,
+    answers: { ...formData, [OWNER_QUESTION_ID]: toOwnerAnswer(formData[OWNER_QUESTION_ID]) },
     risks: otherRisks.concat(totalRisk),
-    country: new Array(updatedCountryData),
+    country: [{ ...updatedCountryData, universities: null }],
     multilateralCountries: multilateralCountries as any,
   }
 
