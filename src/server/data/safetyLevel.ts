@@ -3,7 +3,7 @@ import Parser from 'rss-parser'
 import jsdom from 'jsdom'
 import { get, setPermanent } from '../util/redis'
 import { LOG_CACHE, NO_CACHE, SAFETY_LEVEL_BASE_URL } from '@userconfig'
-import * as Sentry from '@sentry/node'
+import logger from '../util/logger'
 
 type SafetyLevel = [string, number]
 
@@ -31,8 +31,7 @@ export const cacheSafetyLevel = async (code: string) => {
     }
 
     if (!response.ok) {
-      console.log('HTTP REQUEST FAIL ', url)
-      Sentry.captureException('HTTP REQUEST FAIL ' + url)
+      logger.warn(`Safety level fetch failed: HTTP ${response.status}`, { url })
       return -1
     }
 
@@ -40,6 +39,12 @@ export const cacheSafetyLevel = async (code: string) => {
     const feed = await parser.parseString(xmlText)
 
     const element = feed.items
+    // countries without a travel advisory have an empty feed
+    if (element.length === 0) {
+      await setPermanent(url, 1)
+      return 1
+    }
+
     const dom = new JSDOM(element[0].encoded)
     const safetyLevel = dom.window.document.querySelector('p')?.textContent
 
@@ -54,16 +59,15 @@ export const cacheSafetyLevel = async (code: string) => {
     const safetyLevelRisk = safetyLevels.find(level => level[0] === safetyLevel)?.[1] ?? null
 
     if (!safetyLevelRisk) {
-      console.log(safetyLevels)
-      console.log('!safetyLevelRisk', code)
+      logger.warn('Unknown safety level text', { code, safetyLevel })
       return -1
     }
 
     await setPermanent(url, safetyLevelRisk)
     return safetyLevelRisk
-  } catch (e) {
-    await setPermanent(url, 1)
-    return 1
+  } catch (error) {
+    logger.warn(`Safety level fetch failed: ${(error as Error).message}`, { url })
+    return -1
   }
 }
 

@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 import jsdom from 'jsdom'
 
-import * as Sentry from '@sentry/node'
 import { get, setPermanent } from '../../util/redis'
 import logger from '../../util/logger'
 import { UNIVERSITIES_URL, NO_CACHE, LOG_CACHE } from '@userconfig'
@@ -89,8 +88,7 @@ export const cacheUniversityData = async (countryName: string) => {
   const key = getKey(countryName)
 
   if (!response.ok) {
-    console.log('HTTP POST FAIL ', key)
-    Sentry.captureException('HTTP POST FAIL ' + key)
+    logger.warn(`University fetch failed: HTTP ${response.status}`, { key })
     return null
   }
 

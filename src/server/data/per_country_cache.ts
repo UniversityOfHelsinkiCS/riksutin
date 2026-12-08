@@ -2,7 +2,7 @@
 import { cacheSafetyLevel } from './safetyLevel'
 import { cacheUniversityData } from './whed/countryUniversities'
 import { getCountryData } from './worldbank/util'
-import { getCountryIndicator } from './worldbank_api'
+import { reportDataIssue } from '../util/sentry'
 
 const sleep = (ms: number) => {
   return new Promise(resolve => setTimeout(resolve, ms))
@@ -18,8 +18,6 @@ export const buildIndividualCountryCaches = async () => {
   const failed = {
     safety: [] as string[],
     university: [] as string[],
-    corruption: [] as string[],
-    violence: [] as string[],
   }
 
   for (const code of codes) {
@@ -30,25 +28,25 @@ export const buildIndividualCountryCaches = async () => {
       failed.safety.push(code)
     }
 
-    const univOk = await cacheUniversityData(country.name)
+    // a network error throws, count it instead of aborting the whole run
+    const univOk = await cacheUniversityData(country.name).catch(() => null)
     if (!univOk) {
       failed.university.push(code)
-    }
-
-    const ccOk = await getCountryIndicator(country.id, 'WB_WDI_CC_PER_RNK')
-    if (ccOk === undefined) {
-      failed.corruption.push(code)
-    }
-
-    const pvOk = await getCountryIndicator(country.id, 'WB_WDI_PV_PER_RNK')
-    if (pvOk === undefined) {
-      failed.violence.push(code)
     }
 
     await sleep(100)
   }
 
   console.log('failed:', failed)
+
+  // nothing fails normally, so any failure is worth one alert per run
+  for (const [source, failedCodes] of Object.entries(failed)) {
+    if (failedCodes.length > 0) {
+      reportDataIssue(source, `${source} refresh failed for ${failedCodes.length}/${codes.length} countries`, {
+        failedCodes,
+      })
+    }
+  }
 
   console.log('caching country data: done')
   return failed
