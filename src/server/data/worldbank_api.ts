@@ -1,79 +1,94 @@
 /* eslint-disable no-console */
-import { inProduction, LOG_CACHE, NO_CACHE, WORLDBANK_360_BASE_URL, WORLDBANK_YEAR } from '@userconfig'
+import { LOG_CACHE, NO_CACHE, WORLDBANK_360_BASE_URL, WORLDBANK_YEAR } from '@userconfig'
 import { getPermanent, setPermanent } from '../util/redis'
-import * as Sentry from '@sentry/node'
+import { reportDataIssue } from '../util/sentry'
 
-const riskLevelCheck = (start: number, end: number, res: number | undefined) => {
-  if (!res) {
-    return null
-  }
-  const riskLevel = [3, 2, 1]
-  const distance = Math.abs(start - end)
-  const intervalCounter = distance / 3
+const CORRUPTION_INDICATOR = 'WB_WDI_GOV_WGI_CC_SC'
+const STABILITY_INDICATOR = 'WB_WDI_GOV_WGI_PV_SC'
 
-  let startOfInterval = start
-  let endOfInterval = start + intervalCounter
-  for (let step = 0; step < 3; step += 1) {
-    if (res > startOfInterval && res < endOfInterval) {
-      return riskLevel[step]
-    }
-    startOfInterval = start + intervalCounter
-    endOfInterval += intervalCounter
-  }
-  return null
+// a full response has ~207 countries, far fewer means the source has changed
+const MIN_COUNTRIES = 150
+
+type Percentiles = Record<string, number>
+
+const getUrl = (indicator: string) =>
+  `${WORLDBANK_360_BASE_URL}/data?DATABASE_ID=WB_WDI&INDICATOR=${indicator}&TIME_PERIOD=${WORLDBANK_YEAR}&UNIT_MEASURE=SCORE&skip=0`
+
+// scores are absolute, the risk thresholds were made for percentile ranks
+const toPercentiles = (scores: [string, number][]): Percentiles => {
+  const sorted = scores.map(([, score]) => score).sort((a, b) => a - b)
+  const below = (score: number) => sorted.findIndex(s => s >= score)
+
+  return Object.fromEntries(scores.map(([code, score]) => [code, (100 * below(score)) / (sorted.length - 1)]))
 }
 
-export const cacheIndicatorData = async (url: string) => {
+const cacheIndicatorData = async (indicator: string) => {
+  const url = getUrl(indicator)
   if (LOG_CACHE) {
     console.log('HTTP REQUEST ', url)
   }
 
-  const response = await fetch(url)
-  if (!response.ok) {
-    console.log('failed caching: HTTP get', url, response.status)
-    if (inProduction) {
-      Sentry.captureException('failed caching: HTTP get ' + url + ' ' + response.status)
+  try {
+    const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`)
     }
-    return undefined
-  }
 
-  const data = await response.json()
-  if (data.count < 1) {
+    const data = await response.json()
+    if (data.count > data.value.length) {
+      throw new Error(`paged response, got ${data.value.length}/${data.count} rows`)
+    }
+
+    // parseFloat turns null, '' and text into NaN, Number('') would be 0
+    const scores: [string, number][] = data.value
+      .map(v => [v.REF_AREA, parseFloat(v.OBS_VALUE)])
+      .filter(([, score]) => Number.isFinite(score))
+
+    if (scores.length < MIN_COUNTRIES) {
+      throw new Error(`only ${scores.length} countries in response`)
+    }
+
+    const percentiles = toPercentiles(scores)
+    await setPermanent(url, percentiles)
+
+    return percentiles
+  } catch (error) {
+    reportDataIssue('worldbank', `World Bank ${indicator} fetch failed: ${(error as Error).message}`, { url })
     return null
   }
-
-  const value = Number(data.value[0].OBS_VALUE)
-
-  await setPermanent(url, value)
-
-  return value
 }
 
-export const fetchIndicatorData = async (path: string) => {
-  const url = `${WORLDBANK_360_BASE_URL}/${path}`
+export const cacheWorldbankIndicators = async () => {
+  await cacheIndicatorData(CORRUPTION_INDICATOR)
+  await cacheIndicatorData(STABILITY_INDICATOR)
+}
 
-  const cached = await getPermanent(url)
-
+const getPercentiles = async (indicator: string) => {
+  const cached = (await getPermanent(getUrl(indicator))) as Percentiles | undefined
   if (!NO_CACHE && cached) {
-    if (LOG_CACHE) {
-      console.log('FROM CACHE', url)
-    }
-    return Number(cached)
+    return cached
   }
 
-  const value = await cacheIndicatorData(url)
-
-  return value
+  return cacheIndicatorData(indicator)
 }
 
-export const getCountryIndicator = async (countryCode: string, indicatorCode: string) => {
-  const path = `data?DATABASE_ID=WB_WDI&INDICATOR=${indicatorCode}&REF_AREA=${countryCode}&TIME_PERIOD=${WORLDBANK_YEAR}&UNIT_MEASURE=RANK&skip=0`
-
-  const value = await fetchIndicatorData(path)
-
-  if (!value) {
-    return null
+const riskLevel = (percentile: number) => {
+  if (percentile < 100 / 3) {
+    return 3
   }
-
-  return riskLevelCheck(0, 100, value)
+  if (percentile < 200 / 3) {
+    return 2
+  }
+  return 1
 }
+
+const getCountryIndicator = async (countryCode: string | undefined, indicator: string) => {
+  const percentile = countryCode ? (await getPercentiles(indicator))?.[countryCode] : undefined
+
+  return percentile === undefined ? null : riskLevel(percentile)
+}
+
+export const getGovernanceRisks = async (countryCode: string | undefined) => ({
+  corruption: await getCountryIndicator(countryCode, CORRUPTION_INDICATOR),
+  stability: await getCountryIndicator(countryCode, STABILITY_INDICATOR),
+})

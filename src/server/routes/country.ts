@@ -14,7 +14,7 @@ import getAcademicFreedom from '../data/academicfreedom'
 import { getWarnings } from '../services/warning'
 import { cacheCountryData } from '../data/worldbank/util'
 import adminHandler from '../middleware/admin'
-import { getCountryIndicator } from '../data/worldbank_api'
+import { getGovernanceRisks } from '../data/worldbank_api'
 import { buildIndividualCountryCaches } from '../data/per_country_cache'
 
 export const getCountryData = async (code: string | undefined): Promise<CountryData | null> => {
@@ -27,8 +27,7 @@ export const getCountryData = async (code: string | undefined): Promise<CountryD
   const name = country?.name
   const countryId = country?.id
 
-  const corruption = await getCountryIndicator(countryId, 'WB_WDI_CC_PER_RNK')
-  const stability = await getCountryIndicator(countryId, 'WB_WDI_PV_PER_RNK')
+  const { corruption, stability } = await getGovernanceRisks(countryId)
 
   // eslint-disable-next-line @typescript-eslint/await-thenable
   const hci = await getHumanDevelopment(name, countryId)
@@ -114,8 +113,7 @@ countryRouter.get('/:code/new', async (req, res) => {
   const country = countries.find(country => country.iso2Code === code)
   const countryId = country?.id
 
-  const corruption = await getCountryIndicator(countryId, 'WB_WDI_CC_PER_RNK')
-  const stability = await getCountryIndicator(countryId, 'WB_WDI_PV_PER_RNK')
+  const { corruption, stability } = await getGovernanceRisks(countryId)
 
   return res.status(200).send({ countryId, corruption, stability })
 })

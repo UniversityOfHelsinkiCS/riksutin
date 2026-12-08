@@ -133,7 +133,7 @@ test.describe('api', () => {
         name: 'Denmark',
         code: 'DK',
         countryRisk: {
-          rawTotalCountryRiskLevel: 1.2857142857142858,
+          rawTotalCountryRiskLevel: 1.25,
         },
       },
       {

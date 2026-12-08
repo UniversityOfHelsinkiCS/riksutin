@@ -85,8 +85,8 @@ app.get('/hdr', async (req, res) => {
 
 // eslint-disable-next-line consistent-return
 app.get('/wb360/data', async (req, res) => {
-  // source     data?DATABASE_ID=WB_WDI&INDICATOR=${indicatorCode}&REF_AREA=${countryCode}&TIME_PERIOD=2023&UNIT_MEASURE=RANK&skip=0`
-  const { REF_AREA: countryCode, INDICATOR: indicatorCode } = req.query
+  // source     data?DATABASE_ID=WB_WDI&INDICATOR=${indicator}&TIME_PERIOD=2023&UNIT_MEASURE=SCORE&skip=0
+  const { INDICATOR: indicatorCode } = req.query
 
   const valid = ['ZMB', 'AFG', 'CHN', 'BLR', 'SWE', 'DNK']
 
@@ -99,18 +99,27 @@ app.get('/wb360/data', async (req, res) => {
     DNK: Tanska
   */
 
-  const code = valid.includes(countryCode) ? countryCode : 'ZMB'
-  const ind = indicatorCode.split('_')[2] || indicatorCode.slice(0, 2)
-  const data = await fs.readFile(`./data/indicators_360/${code}_${ind}.json`, 'utf-8')
-
-  console.log('MOCK', code, indicatorCode, '(' + countryCode + ')')
+  console.log('MOCK', indicatorCode)
 
   if (BROKEN_INDICATORS && !req.query.ok) {
     console.log('MOCK country indicators, broken', BROKEN_INDICATORS)
     return res.status(Number(BROKEN_INDICATORS)).send({ message: 'errored' })
   }
 
-  res.json(JSON.parse(data))
+  const ind = indicatorCode.includes('_CC_') ? 'CC' : 'PV'
+  const values = await Promise.all(
+    valid.map(async code => {
+      const data = JSON.parse(await fs.readFile(`./data/indicators_360/${code}_${ind}.json`, 'utf-8'))
+      return { REF_AREA: code, OBS_VALUE: data.value[0].OBS_VALUE }
+    })
+  )
+
+  // the rest are spread evenly so that a test country's score stays roughly its percentile
+  const [, countries] = JSON.parse(await fs.readFile('./data/worldbank_countries.json', 'utf-8'))
+  const others = countries.map(c => c.id).filter(id => !valid.includes(id))
+  others.forEach((code, i) => values.push({ REF_AREA: code, OBS_VALUE: String(((i + 0.5) * 100) / others.length) }))
+
+  res.json({ count: values.length, value: values })
 })
 
 // eslint-disable-next-line consistent-return
