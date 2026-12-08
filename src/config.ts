@@ -21,7 +21,6 @@ export interface InstanceExports {
 
   TUHAT_DATA_STORAGE_KEY: string
   FORM_DATA_KEY: string
-  SESSION_TOKEN: string
   LOCATION_KEY: string
 }
 
@@ -38,7 +37,6 @@ const defaults: InstanceExports = {
 
   FORM_DATA_KEY: 'riksutin_local_save',
   TUHAT_DATA_STORAGE_KEY: 'tuhat_local_save',
-  SESSION_TOKEN: 'riksutin_session_token',
   LOCATION_KEY: 'riksutin_session_location',
 }
 
@@ -55,7 +53,6 @@ export const {
 
   FORM_DATA_KEY,
   TUHAT_DATA_STORAGE_KEY,
-  SESSION_TOKEN,
   LOCATION_KEY,
 } = Object.assign(defaults, implementationSpecific)
 

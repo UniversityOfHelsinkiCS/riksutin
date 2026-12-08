@@ -17,10 +17,6 @@ class Entry extends Model<InferAttributes<Entry>, InferCreationAttributes<Entry>
 
   declare tuhatData: TuhatData
 
-  declare sessionToken: string
-
-  declare reminderSent: CreationOptional<boolean>
-
   declare testVersion: boolean
 
   declare language: CreationOptional<string>
@@ -59,16 +55,6 @@ Entry.init(
       type: DataTypes.JSONB,
       allowNull: true,
       defaultValue: {},
-    },
-    sessionToken: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      defaultValue: '',
-    },
-    reminderSent: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: false,
     },
     testVersion: {
       type: DataTypes.BOOLEAN,

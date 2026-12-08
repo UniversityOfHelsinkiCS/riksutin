@@ -30,7 +30,6 @@ test.describe('api', () => {
         unit: 'H528',
         tuhatProjectExists: 'tuhatOptionNegative',
       },
-      sessionToken: 'e1e841e1-1368-4deb-b9f9-227ab1261e64',
       tuhatData: {},
     }
 
@@ -83,7 +82,6 @@ test.describe('api', () => {
         unit: 'H528',
         tuhatProjectExists: 'tuhatOptionNegative',
       },
-      sessionToken: 'e1e841e1-1368-4deb-b9f9-227ab1261e64',
       tuhatData: {},
     }
 
@@ -175,7 +173,6 @@ test.describe('api', () => {
         unit: 'H528',
         tuhatProjectExists: 'tuhatOptionNegative',
       },
-      sessionToken: 'e1e841e1-1368-4deb-b9f9-227ab1261e64',
       tuhatData: {},
     }
 
@@ -324,7 +321,6 @@ test.describe('api', () => {
         unit: 'H528',
         tuhatProjectExists: 'tuhatOptionNegative',
       },
-      sessionToken: 'access-control-test-session',
       tuhatData: {},
     }
 
@@ -570,7 +566,6 @@ test.describe('riskiapi', () => {
         unit: 'H528',
         tuhatProjectExists: 'tuhatOptionPositive',
       },
-      sessionToken: 'riskiapi-test-session',
       tuhatData: {
         tuhatId: tuhatId1,
         name: { fi: 'Testiprojekti', en: 'Test Project' },
@@ -602,7 +597,6 @@ test.describe('riskiapi', () => {
         unit: 'H528',
         tuhatProjectExists: 'tuhatOptionPositive',
       },
-      sessionToken: 'riskiapi-specific-test-session',
       tuhatData: {
         tuhatId: tuhatId2,
         name: { fi: 'Yksittäinen projekti', en: 'Individual Project' },

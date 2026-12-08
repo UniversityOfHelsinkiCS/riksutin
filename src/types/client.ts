@@ -66,8 +66,6 @@ export type Entry = {
   ownerId?: string | null
   data: RiskData
   tuhatData?: TuhatData | null
-  sessionToken: string
-  reminderSent: boolean
   SurveyId: number
   UserId: string
   createdAt: string

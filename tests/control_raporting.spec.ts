@@ -486,7 +486,7 @@ test.describe('editing entry triggers control process', () => {
     const createResponse = await fetch(`${baseUrl}/api/entries/1`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ data: lowRiskData, sessionToken: 'edit-control-test-token', tuhatData: {} }),
+      body: JSON.stringify({ data: lowRiskData, tuhatData: {} }),
     })
     expect(createResponse.status).toBe(201)
     const createdEntry = await createResponse.json()

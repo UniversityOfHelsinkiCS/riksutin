@@ -106,7 +106,6 @@ export interface EntryValues {
   data: RiskData
   tuhatData: TuhatData
   testVersion: boolean
-  sessionToken: string
   language: string
   state?: string
 }

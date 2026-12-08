@@ -95,7 +95,6 @@ entryRouter.post('/:surveyId', async (req: RequestWithUser, res: any) => {
   const { surveyId } = req.params
   const { data, tuhatData, testVersion, language } = req.body
 
-  const sessionToken = ''
   const userId = req.user?.id
 
   const riskData = await createRiskData(data)
@@ -105,7 +104,7 @@ entryRouter.post('/:surveyId', async (req: RequestWithUser, res: any) => {
   }
 
   const { state: entryState, parts } = controlRaportCheck(riskData, testVersion)
-  const updatedData: EntryValues = { sessionToken, data: riskData, tuhatData, testVersion, language, state: entryState }
+  const updatedData: EntryValues = { data: riskData, tuhatData, testVersion, language, state: entryState }
   const entry = await createEntry(userId, surveyId, updatedData)
 
   if (entryState === ENTRY_STATES.PENDING) {

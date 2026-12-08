@@ -104,7 +104,6 @@ export const resolveOwnerId = async (ownerAnswer: unknown, fallbackUserId: strin
 
 export const createEntry = async (userId: string, surveyId: string, body: EntryValues) => {
   const { data, tuhatData, testVersion, language, state } = body
-  const sessionToken = ''
 
   const ownerId = await resolveOwnerId(data.answers[OWNER_QUESTION_ID], userId)
 
@@ -113,8 +112,6 @@ export const createEntry = async (userId: string, surveyId: string, body: EntryV
     userId,
     ownerId,
     data,
-    sessionToken,
-    reminderSent: false,
     tuhatData,
     testVersion,
     language,

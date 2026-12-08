@@ -1,8 +1,5 @@
-import { v4 as uuidv4 } from 'uuid'
 import { useMutation } from 'react-query'
 import { useTranslation } from 'react-i18next'
-
-import { SESSION_TOKEN } from '@config'
 
 import { Entry } from '@dbmodels'
 import type { FormValues, TuhatData } from '@types'
@@ -13,16 +10,8 @@ export const useSaveEntryMutation = (surveyId: number | undefined) => {
   const { i18n } = useTranslation()
 
   const mutationFn = async (data: { formData: FormValues; tuhatData: TuhatData | object; testVersion: boolean }) => {
-    let sessionToken = sessionStorage.getItem(SESSION_TOKEN)
-    if (!sessionToken) {
-      const sessionId = uuidv4()
-      sessionStorage.setItem(SESSION_TOKEN, sessionId)
-      sessionToken = sessionId
-    }
-
     const res = await apiClient.post(`/entries/${surveyId}`, {
       data: data.formData,
-      sessionToken,
       tuhatData: data.tuhatData,
       testVersion: data.testVersion,
       language: i18n.language,
