@@ -523,6 +523,23 @@ test.describe('api', () => {
       expect(updated.ownerId).toBe('normaltestuser')
     })
   })
+
+  test('admin entries list returns only summary fields', async () => {
+    await fetch(`${baseUrl}/api/mock/user?type=admin`)
+
+    const response = await fetch(`${baseUrl}/api/entries`)
+    expect(response.status).toBe(200)
+    const entries = await response.json()
+    expect(entries.length).toBeGreaterThan(0)
+
+    for (const entry of entries) {
+      expect(Object.keys(entry).sort()).toStrictEqual(['createdAt', 'data', 'id', 'state', 'testVersion'])
+      expect(entry.data.updatedData).toBeUndefined()
+      for (const country of entry.data.country ?? []) {
+        expect(Object.keys(country).sort()).toStrictEqual(['code', 'gdpr'])
+      }
+    }
+  })
 })
 
 test.describe('riskiapi', () => {

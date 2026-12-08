@@ -1,8 +1,8 @@
-import type { RiskData } from '@types'
+import type { RiskPartsData } from '@types'
 
 const HIGH_RISK_COUNTRY_CODES = ['IL', 'RU', 'BY']
 
-export const getRiskParts = (data: RiskData): string[] => {
+export const getRiskParts = (data: RiskPartsData): string[] => {
   const parts: string[] = []
 
   const totalRisk = data?.risks?.find((r: any) => r.id === 'total')?.level

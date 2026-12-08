@@ -231,6 +231,12 @@ export interface RiskData {
   multilateralCountries: CountryData[]
 }
 
+export type RiskPartsData = {
+  risks: Pick<Risk, 'id' | 'level'>[]
+  country: Pick<CountryData, 'code' | 'gdpr'>[]
+  multilateralCountries?: Pick<CountryData, 'code'>[]
+}
+
 export interface Question {
   id: number
   surveyId: number

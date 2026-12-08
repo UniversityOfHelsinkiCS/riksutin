@@ -1,6 +1,6 @@
 import { useQuery } from 'react-query'
 
-import type { Entry } from '@client/types'
+import type { Entry, SummaryEntry } from '@client/types'
 
 import apiClient from '../util/apiClient'
 
@@ -25,7 +25,7 @@ export const useEntry = (entryId: string | undefined) => {
 export const useEntries = () => {
   const queryKey = 'entries'
 
-  const query = async (): Promise<Entry[]> => {
+  const query = async (): Promise<SummaryEntry[]> => {
     const { data } = await apiClient.get('/entries')
 
     return data

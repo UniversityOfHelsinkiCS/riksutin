@@ -7,20 +7,24 @@ import NotFoundError from '../errors/NotFoundError'
 import UnauthorizedError from '../errors/UnauthorizedError'
 import { OWNER_QUESTION_ID, getOwnerUsername, type OwnerAnswer } from '@common/owner'
 
-export const getEntries = async (): Promise<Entry[]> => {
+export const getEntriesSummary = async () => {
   const entries = await Entry.findAll({
-    include: [
-      Survey,
-      User,
-      {
-        model: ControlReport,
-        as: 'controlReports',
-      },
-    ],
+    attributes: ['id', 'createdAt', 'state', 'testVersion', 'data'],
     order: [['createdAt', 'DESC']],
   })
 
-  return entries
+  return entries.map(({ id, createdAt, state, testVersion, data }) => ({
+    id,
+    createdAt,
+    state,
+    testVersion,
+    data: {
+      answers: data.answers,
+      risks: data.risks?.map(({ id: riskId, level }) => ({ id: riskId, level })),
+      country: data.country?.map(({ code, gdpr }) => ({ code, gdpr })),
+      multilateralCountries: data.multilateralCountries?.map(({ code }) => ({ code })),
+    },
+  }))
 }
 
 export const getUserEntries = async (userId: string): Promise<Entry[]> => {

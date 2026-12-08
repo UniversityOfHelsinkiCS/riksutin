@@ -1,12 +1,12 @@
 import type { FacultyOrUnit, Question } from '@types'
-import type { Entry } from '@client/types'
+import type { SummaryEntry } from '@client/types'
 import { formatOwner, OWNER_QUESTION_ID } from '@common/owner'
 
 export type TableValues = {
   [key: string]: string | undefined
 }
 
-const createTableData = (entries: Entry[], questions: Question[], faculties: FacultyOrUnit[]) => {
+const createTableData = (entries: SummaryEntry[], questions: Question[], faculties: FacultyOrUnit[]) => {
   const multiChoiceQuestions = questions
     .filter(question => {
       return (

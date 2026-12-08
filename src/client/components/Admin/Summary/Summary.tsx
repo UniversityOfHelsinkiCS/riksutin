@@ -26,6 +26,7 @@ import { getEntryStateColor, getEntryStateLabel, getEntryStateSx } from '@common
 import { getRiskParts } from '@common/getRiskParts'
 import { OWNER_QUESTION_ID } from '@common/owner'
 
+import type { SummaryEntry } from '@client/types'
 import type { TableValues } from './utils'
 
 const { riskColors } = styles
@@ -34,7 +35,7 @@ type TableProps = {
   tableValues: TableValues[]
   questionTitles: TableValues
   isOutdated: any
-  entries: any[]
+  entries: SummaryEntry[]
 }
 
 const riskColumns = ['total', 'economic', 'countryRisk', 'ethical', 'dualUse', 'gdpr']
@@ -362,7 +363,7 @@ const Summary = () => {
 
   const isOutdated = useMemo(() => {
     return (id: any) => {
-      const entryData = entries?.find(e => e.id === Number(id))?.data as any
+      const entryData = entries?.find(e => e.id === Number(id))?.data
       if (!entryData) {
         return false
       }

@@ -1,6 +1,16 @@
 import { Control, UseFormWatch, UseFormRegister } from 'react-hook-form'
 
-import type { FormValues, Locales, Question, RiskData, TuhatData, User, ControlReport, EntryStateChange } from '@types'
+import type {
+  FormValues,
+  Locales,
+  Question,
+  RiskData,
+  RiskPartsData,
+  TuhatData,
+  User,
+  ControlReport,
+  EntryStateChange,
+} from '@types'
 
 import { FORM_DATA_KEY, TUHAT_DATA_STORAGE_KEY } from '@config'
 
@@ -69,4 +79,12 @@ export type Entry = {
   state?: string | null
   controlReports?: ControlReport[]
   stateChanges?: EntryStateChange[]
+}
+
+export type SummaryEntry = {
+  id: number
+  createdAt: string
+  state: string | null
+  testVersion: boolean
+  data: RiskPartsData & { answers: FormValues }
 }

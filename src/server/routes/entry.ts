@@ -7,7 +7,7 @@ import { riskReEvaluation } from '../util/cron/riskReEvaluation/riskReEvaluation
 import createRiskData, { appendHistorySnapshot } from '../util/algorithm/riskData'
 import { getUserDisplayName } from '../util/user'
 import adminHandler from '../middleware/admin'
-import { createEntry, getEntries, getEntry, getUserEntries, resolveOwnerId } from '../services/entry'
+import { createEntry, getEntriesSummary, getEntry, getUserEntries, resolveOwnerId } from '../services/entry'
 import { OWNER_QUESTION_ID, getOwnerUsername } from '@common/owner'
 import {
   controlRaportCheck,
@@ -27,18 +27,7 @@ import {
 const entryRouter = express.Router()
 
 entryRouter.get('/', adminHandler, async (req, res) => {
-  const entries = await getEntries()
-
-  // Temp fix for removing unnecessary data slowing down frontend ~10 MB -> 2.5 MB
-  entries.forEach(entry => {
-    entry.data.country.forEach(country => {
-      country.universities = null
-    })
-    if (entry.Survey) {
-      entry.Survey.title = {}
-      entry.Survey.text = {}
-    }
-  })
+  const entries = await getEntriesSummary()
   return res.send(entries)
 })
 
