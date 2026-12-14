@@ -4,7 +4,6 @@ import scheduleCronJob from './schedule'
 import { cacheUnits } from '../../services/faculty'
 import { cacheCountryData } from '../../data/worldbank/util'
 import { cacheSanctionsData } from '../../data/sanctions/sanctionsMap'
-import { cacheHdrData } from '../../data/humanDevelopment'
 import { buildIndividualCountryCaches } from '../../data/per_country_cache'
 import { cacheWorldbankIndicators } from '../../data/worldbank_api'
 import { cacheHighRiskCountries } from './highRiskCountries/highRiskCountries'
@@ -13,7 +12,6 @@ const steps = {
   units: cacheUnits,
   countries: cacheCountryData,
   sanctions: cacheSanctionsData,
-  hdr: cacheHdrData,
   worldbank: cacheWorldbankIndicators,
   perCountry: buildIndividualCountryCaches,
 }

@@ -33,7 +33,7 @@ jobs:
         run: REACT_APP_CONTROL_REPORT_CHECK_ENABLED=true ORGANISATION_ID=hy npm run build
 
       - name: Start the application
-        run: HDR_API_TOKEN=${{ secrets.HDR_API_TOKEN }} docker compose -f docker-compose.ci.yml up -d
+        run: docker compose -f docker-compose.ci.yml up -d
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps

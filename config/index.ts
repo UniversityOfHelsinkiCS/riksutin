@@ -20,8 +20,6 @@ export const API_TOKEN = process.env.API_TOKEN ?? ''
 export const UNIT_API_TOKEN = process.env.UNIT_API_TOKEN ?? ''
 export const EMPLOYEE_API_TOKEN = process.env.EMPLOYEE_API_TOKEN ?? ''
 export const TUHAT_API_TOKEN = process.env.TUHAT_API_TOKEN ?? ''
-export const HDR_API_TOKEN = process.env.HDR_API_TOKEN ?? ''
-export const HDR_YEAR = process.env.HDR_YEAR ?? '2023'
 export const ORGANISATION_ID = process.env.ORGANISATION_ID ?? ''
 
 export const HY_API_TOKEN = process.env.HY_API_TOKEN ?? 'default'
@@ -51,8 +49,6 @@ export const WORLDBANK_YEAR = process.env.WORLDBANK_YEAR ?? '2023'
 
 export const SANCTIONS_URL = process.env.SANCTIONS_URL ?? 'https://sanctionsmap.eu/api/v1/regime'
 export const UNIVERSITIES_URL = process.env.UNIVERSITIES_URL ?? 'https://whed.net/results_institutions.php'
-export const HDI_URL =
-  process.env.HDI_URL ?? `https://hdrdata.org/api/CompositeIndices/query?apikey=${HDR_API_TOKEN}&year=${HDR_YEAR}`
 
 export const NO_CACHE = process.env.NO_CACHE ?? false
 export const LOG_CACHE = process.env.LOG_CACHE ?? false

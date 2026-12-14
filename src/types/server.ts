@@ -125,22 +125,6 @@ export type Info = {
   lastupdated?: string
 }
 
-type Value = {
-  id: string
-  value: string
-}
-
-export type Indicator = {
-  indicator: Value
-  country: Value
-  countryiso3code: string
-  date: string
-  value?: number
-  unit: string
-  obs_status: string
-  decimal: number
-}
-
 // For MyResearch api
 type BaseObject = {
   title: string

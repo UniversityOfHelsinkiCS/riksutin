@@ -77,12 +77,6 @@ app.get('/pate/reset', async (req, res) => {
   res.json([])
 })
 
-app.get('/hdr', async (req, res) => {
-  const data = await fs.readFile('./data/hdr.json', 'utf-8')
-  console.log('MOCK hdr')
-  res.json(JSON.parse(data))
-})
-
 // eslint-disable-next-line consistent-return
 app.get('/wb360/data', async (req, res) => {
   // source     data?DATABASE_ID=WB_WDI&INDICATOR=${indicator}&TIME_PERIOD=2023&UNIT_MEASURE=SCORE&skip=0
@@ -120,37 +114,6 @@ app.get('/wb360/data', async (req, res) => {
   others.forEach((code, i) => values.push({ REF_AREA: code, OBS_VALUE: String(((i + 0.5) * 100) / others.length) }))
 
   res.json({ count: values.length, value: values })
-})
-
-// eslint-disable-next-line consistent-return
-app.get('/country/:countryCode/indicator/:indicatorCode', async (req, res) => {
-  // source     https://api.worldbank.org/v2/country/${countryCode}/indicator/${indicatorCode}?per_page=1000&format=json
-  // indicators CC.PER.RNK PV.PER.RNK
-  const { countryCode, indicatorCode } = req.params
-
-  const valid = ['ZM', 'AF', 'CN', 'BY', 'SE', 'DK']
-
-  /*
-    ZM: Sambia
-    AF: Afganistan
-    CN: Kiina
-    BY: Valko-Venäjä (Belarus)
-    SE: Ruotsi
-    DK: Tanska
-  */
-
-  const code = valid.includes(countryCode) ? countryCode : 'ZM'
-  const ind = indicatorCode.slice(0, 2)
-  const data = await fs.readFile(`./data/indicators/${code}_${ind}.json`, 'utf-8')
-
-  console.log('MOCK', code, indicatorCode, '(' + countryCode + ')')
-
-  if (BROKEN_INDICATORS && !req.query.ok) {
-    console.log('MOCK country indicators, broken', BROKEN_INDICATORS)
-    return res.status(Number(BROKEN_INDICATORS)).send({ message: 'errored' })
-  }
-
-  res.json(JSON.parse(data))
 })
 
 app.get('/um/o/rss', async (req, res) => {
