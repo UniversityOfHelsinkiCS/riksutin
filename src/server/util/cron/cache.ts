@@ -1,4 +1,5 @@
 import logger from '../logger'
+import { reportDataIssue } from '../sentry'
 import scheduleCronJob from './schedule'
 import { cacheUnits } from '../../services/faculty'
 import { cacheCountryData } from '../../data/worldbank/util'
@@ -25,7 +26,9 @@ const refreshExternalDataCache = async () => {
       // eslint-disable-next-line no-await-in-loop
       await step()
     } catch (error) {
-      logger.error(`cache refresh failed: ${name}`, error)
+      reportDataIssue(`cache-${name}`, `cache refresh failed: ${name}`, {
+        error: error instanceof Error ? error.stack : String(error),
+      })
     }
   }
   logger.info('cache refresh done')
