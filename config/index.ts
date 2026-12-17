@@ -50,6 +50,12 @@ export const WORLDBANK_YEAR = process.env.WORLDBANK_YEAR ?? '2023'
 export const SANCTIONS_URL = process.env.SANCTIONS_URL ?? 'https://sanctionsmap.eu/api/v1/regime'
 export const UNIVERSITIES_URL = process.env.UNIVERSITIES_URL ?? 'https://whed.net/results_institutions.php'
 
+export const HDR_BASE_URL = process.env.HDR_BASE_URL ?? 'https://hdr.undp.org/sites/default/files'
+export const ACADEMIC_FREEDOM_URL =
+  process.env.ACADEMIC_FREEDOM_URL ??
+  'https://ourworldindata.org/grapher/academic-freedom-index.csv?useColumnShortNames=true'
+export const WJP_BASE_URL = process.env.WJP_BASE_URL ?? 'https://worldjusticeproject.org/rule-of-law-index'
+
 export const NO_CACHE = process.env.NO_CACHE ?? false
 export const LOG_CACHE = process.env.LOG_CACHE ?? false
 

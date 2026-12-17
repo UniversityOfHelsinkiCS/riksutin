@@ -30,7 +30,8 @@
     "prepare": "husky install",
     "build:local:test": "docker exec -it riksutin_test npm run build",
     "check:migrations": "node scripts/analyzeMigrationNames.js",
-    "check:translations": "node scripts/analyzeTranslations.js"
+    "check:translations": "node scripts/analyzeTranslations.js",
+    "data:update": "tsx scripts/updateData.ts"
   },
   "browserslist": {
     "production": [
