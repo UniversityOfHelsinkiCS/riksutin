@@ -1,8 +1,11 @@
 /* eslint-disable no-console */
 import { cacheSafetyLevel } from './safetyLevel'
-import { cacheUniversityData } from './whed/countryUniversities'
+import { cacheUniversityData, normalizeCountryName } from './whed/countryUniversities'
 import { getCountryData } from './worldbank/util'
-import { reportDataIssue } from '../util/sentry'
+import { reportSourceIssue } from '../util/sentry'
+
+// most countries have universities in WHED, far fewer means its page has changed
+const MIN_WITH_UNIVERSITIES = 100
 
 const sleep = (ms: number) => {
   return new Promise(resolve => setTimeout(resolve, ms))
@@ -12,26 +15,27 @@ export const buildIndividualCountryCaches = async () => {
   console.log('Caching country data: started')
 
   const countries = await getCountryData()
-  const codes = countries.map(c => c.iso2Code)
-  console.log('No of countries', codes.length)
+  console.log('No of countries', countries.length)
 
   const failed = {
-    safety: [] as string[],
-    university: [] as string[],
+    safetyLevel: [] as string[],
+    universities: [] as string[],
   }
+  let withUniversities = 0
 
-  for (const code of codes) {
-    const country = countries.find(country => country.iso2Code === code)
-
+  for (const { iso2Code: code, name } of countries) {
     const safetyOk = await cacheSafetyLevel(code)
     if (safetyOk < 0) {
-      failed.safety.push(code)
+      failed.safetyLevel.push(code)
     }
 
-    // a network error throws, count it instead of aborting the whole run
-    const univOk = await cacheUniversityData(country.name).catch(() => null)
-    if (!univOk) {
-      failed.university.push(code)
+    try {
+      const universities = await cacheUniversityData(normalizeCountryName(name))
+      if (universities.length) {
+        withUniversities++
+      }
+    } catch (error) {
+      failed.universities.push(`${code}: ${(error as Error).message}`)
     }
 
     await sleep(100)
@@ -40,12 +44,19 @@ export const buildIndividualCountryCaches = async () => {
   console.log('failed:', failed)
 
   // nothing fails normally, so any failure is worth one alert per run
-  for (const [source, failedCodes] of Object.entries(failed)) {
+  for (const [source, failedCodes] of Object.entries(failed) as [keyof typeof failed, string[]][]) {
     if (failedCodes.length > 0) {
-      reportDataIssue(source, `${source} refresh failed for ${failedCodes.length}/${codes.length} countries`, {
+      reportSourceIssue(source, `${source} refresh failed for ${failedCodes.length}/${countries.length} countries`, {
         failedCodes,
       })
     }
+  }
+
+  if (withUniversities < MIN_WITH_UNIVERSITIES) {
+    reportSourceIssue(
+      'universities',
+      `only ${withUniversities}/${countries.length} countries have universities, WHED may have changed`
+    )
   }
 
   console.log('caching country data: done')

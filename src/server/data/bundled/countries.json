@@ -1,0 +1,1087 @@
+[
+  {
+    "id": "ABW",
+    "name": "Aruba",
+    "iso2Code": "AW"
+  },
+  {
+    "id": "AFG",
+    "name": "Afghanistan",
+    "iso2Code": "AF"
+  },
+  {
+    "id": "AGO",
+    "name": "Angola",
+    "iso2Code": "AO"
+  },
+  {
+    "id": "ALB",
+    "name": "Albania",
+    "iso2Code": "AL"
+  },
+  {
+    "id": "AND",
+    "name": "Andorra",
+    "iso2Code": "AD"
+  },
+  {
+    "id": "ARE",
+    "name": "United Arab Emirates",
+    "iso2Code": "AE"
+  },
+  {
+    "id": "ARG",
+    "name": "Argentina",
+    "iso2Code": "AR"
+  },
+  {
+    "id": "ARM",
+    "name": "Armenia",
+    "iso2Code": "AM"
+  },
+  {
+    "id": "ASM",
+    "name": "American Samoa",
+    "iso2Code": "AS"
+  },
+  {
+    "id": "ATG",
+    "name": "Antigua and Barbuda",
+    "iso2Code": "AG"
+  },
+  {
+    "id": "AUS",
+    "name": "Australia",
+    "iso2Code": "AU"
+  },
+  {
+    "id": "AUT",
+    "name": "Austria",
+    "iso2Code": "AT"
+  },
+  {
+    "id": "AZE",
+    "name": "Azerbaijan",
+    "iso2Code": "AZ"
+  },
+  {
+    "id": "BDI",
+    "name": "Burundi",
+    "iso2Code": "BI"
+  },
+  {
+    "id": "BEL",
+    "name": "Belgium",
+    "iso2Code": "BE"
+  },
+  {
+    "id": "BEN",
+    "name": "Benin",
+    "iso2Code": "BJ"
+  },
+  {
+    "id": "BFA",
+    "name": "Burkina Faso",
+    "iso2Code": "BF"
+  },
+  {
+    "id": "BGD",
+    "name": "Bangladesh",
+    "iso2Code": "BD"
+  },
+  {
+    "id": "BGR",
+    "name": "Bulgaria",
+    "iso2Code": "BG"
+  },
+  {
+    "id": "BHR",
+    "name": "Bahrain",
+    "iso2Code": "BH"
+  },
+  {
+    "id": "BHS",
+    "name": "Bahamas, The",
+    "iso2Code": "BS"
+  },
+  {
+    "id": "BIH",
+    "name": "Bosnia and Herzegovina",
+    "iso2Code": "BA"
+  },
+  {
+    "id": "BLR",
+    "name": "Belarus",
+    "iso2Code": "BY"
+  },
+  {
+    "id": "BLZ",
+    "name": "Belize",
+    "iso2Code": "BZ"
+  },
+  {
+    "id": "BMU",
+    "name": "Bermuda",
+    "iso2Code": "BM"
+  },
+  {
+    "id": "BOL",
+    "name": "Bolivia",
+    "iso2Code": "BO"
+  },
+  {
+    "id": "BRA",
+    "name": "Brazil",
+    "iso2Code": "BR"
+  },
+  {
+    "id": "BRB",
+    "name": "Barbados",
+    "iso2Code": "BB"
+  },
+  {
+    "id": "BRN",
+    "name": "Brunei Darussalam",
+    "iso2Code": "BN"
+  },
+  {
+    "id": "BTN",
+    "name": "Bhutan",
+    "iso2Code": "BT"
+  },
+  {
+    "id": "BWA",
+    "name": "Botswana",
+    "iso2Code": "BW"
+  },
+  {
+    "id": "CAF",
+    "name": "Central African Republic",
+    "iso2Code": "CF"
+  },
+  {
+    "id": "CAN",
+    "name": "Canada",
+    "iso2Code": "CA"
+  },
+  {
+    "id": "CHE",
+    "name": "Switzerland",
+    "iso2Code": "CH"
+  },
+  {
+    "id": "CHI",
+    "name": "Channel Islands",
+    "iso2Code": "JG"
+  },
+  {
+    "id": "CHL",
+    "name": "Chile",
+    "iso2Code": "CL"
+  },
+  {
+    "id": "CHN",
+    "name": "China",
+    "iso2Code": "CN"
+  },
+  {
+    "id": "CIV",
+    "name": "Cote d'Ivoire",
+    "iso2Code": "CI"
+  },
+  {
+    "id": "CMR",
+    "name": "Cameroon",
+    "iso2Code": "CM"
+  },
+  {
+    "id": "COD",
+    "name": "Congo, Dem. Rep.",
+    "iso2Code": "CD"
+  },
+  {
+    "id": "COG",
+    "name": "Congo, Rep.",
+    "iso2Code": "CG"
+  },
+  {
+    "id": "COL",
+    "name": "Colombia",
+    "iso2Code": "CO"
+  },
+  {
+    "id": "COM",
+    "name": "Comoros",
+    "iso2Code": "KM"
+  },
+  {
+    "id": "CPV",
+    "name": "Cabo Verde",
+    "iso2Code": "CV"
+  },
+  {
+    "id": "CRI",
+    "name": "Costa Rica",
+    "iso2Code": "CR"
+  },
+  {
+    "id": "CUB",
+    "name": "Cuba",
+    "iso2Code": "CU"
+  },
+  {
+    "id": "CUW",
+    "name": "Curacao",
+    "iso2Code": "CW"
+  },
+  {
+    "id": "CYM",
+    "name": "Cayman Islands",
+    "iso2Code": "KY"
+  },
+  {
+    "id": "CYP",
+    "name": "Cyprus",
+    "iso2Code": "CY"
+  },
+  {
+    "id": "CZE",
+    "name": "Czechia",
+    "iso2Code": "CZ"
+  },
+  {
+    "id": "DEU",
+    "name": "Germany",
+    "iso2Code": "DE"
+  },
+  {
+    "id": "DJI",
+    "name": "Djibouti",
+    "iso2Code": "DJ"
+  },
+  {
+    "id": "DMA",
+    "name": "Dominica",
+    "iso2Code": "DM"
+  },
+  {
+    "id": "DNK",
+    "name": "Denmark",
+    "iso2Code": "DK"
+  },
+  {
+    "id": "DOM",
+    "name": "Dominican Republic",
+    "iso2Code": "DO"
+  },
+  {
+    "id": "DZA",
+    "name": "Algeria",
+    "iso2Code": "DZ"
+  },
+  {
+    "id": "ECU",
+    "name": "Ecuador",
+    "iso2Code": "EC"
+  },
+  {
+    "id": "EGY",
+    "name": "Egypt, Arab Rep.",
+    "iso2Code": "EG"
+  },
+  {
+    "id": "ERI",
+    "name": "Eritrea",
+    "iso2Code": "ER"
+  },
+  {
+    "id": "ESP",
+    "name": "Spain",
+    "iso2Code": "ES"
+  },
+  {
+    "id": "EST",
+    "name": "Estonia",
+    "iso2Code": "EE"
+  },
+  {
+    "id": "ETH",
+    "name": "Ethiopia",
+    "iso2Code": "ET"
+  },
+  {
+    "id": "FIN",
+    "name": "Finland",
+    "iso2Code": "FI"
+  },
+  {
+    "id": "FJI",
+    "name": "Fiji",
+    "iso2Code": "FJ"
+  },
+  {
+    "id": "FRA",
+    "name": "France",
+    "iso2Code": "FR"
+  },
+  {
+    "id": "FRO",
+    "name": "Faroe Islands",
+    "iso2Code": "FO"
+  },
+  {
+    "id": "FSM",
+    "name": "Micronesia, Fed. Sts.",
+    "iso2Code": "FM"
+  },
+  {
+    "id": "GAB",
+    "name": "Gabon",
+    "iso2Code": "GA"
+  },
+  {
+    "id": "GBR",
+    "name": "United Kingdom",
+    "iso2Code": "GB"
+  },
+  {
+    "id": "GEO",
+    "name": "Georgia",
+    "iso2Code": "GE"
+  },
+  {
+    "id": "GHA",
+    "name": "Ghana",
+    "iso2Code": "GH"
+  },
+  {
+    "id": "GIB",
+    "name": "Gibraltar",
+    "iso2Code": "GI"
+  },
+  {
+    "id": "GIN",
+    "name": "Guinea",
+    "iso2Code": "GN"
+  },
+  {
+    "id": "GMB",
+    "name": "Gambia, The",
+    "iso2Code": "GM"
+  },
+  {
+    "id": "GNB",
+    "name": "Guinea-Bissau",
+    "iso2Code": "GW"
+  },
+  {
+    "id": "GNQ",
+    "name": "Equatorial Guinea",
+    "iso2Code": "GQ"
+  },
+  {
+    "id": "GRC",
+    "name": "Greece",
+    "iso2Code": "GR"
+  },
+  {
+    "id": "GRD",
+    "name": "Grenada",
+    "iso2Code": "GD"
+  },
+  {
+    "id": "GRL",
+    "name": "Greenland",
+    "iso2Code": "GL"
+  },
+  {
+    "id": "GTM",
+    "name": "Guatemala",
+    "iso2Code": "GT"
+  },
+  {
+    "id": "GUM",
+    "name": "Guam",
+    "iso2Code": "GU"
+  },
+  {
+    "id": "GUY",
+    "name": "Guyana",
+    "iso2Code": "GY"
+  },
+  {
+    "id": "HKG",
+    "name": "Hong Kong SAR, China",
+    "iso2Code": "HK"
+  },
+  {
+    "id": "HND",
+    "name": "Honduras",
+    "iso2Code": "HN"
+  },
+  {
+    "id": "HRV",
+    "name": "Croatia",
+    "iso2Code": "HR"
+  },
+  {
+    "id": "HTI",
+    "name": "Haiti",
+    "iso2Code": "HT"
+  },
+  {
+    "id": "HUN",
+    "name": "Hungary",
+    "iso2Code": "HU"
+  },
+  {
+    "id": "IDN",
+    "name": "Indonesia",
+    "iso2Code": "ID"
+  },
+  {
+    "id": "IMN",
+    "name": "Isle of Man",
+    "iso2Code": "IM"
+  },
+  {
+    "id": "IND",
+    "name": "India",
+    "iso2Code": "IN"
+  },
+  {
+    "id": "IRL",
+    "name": "Ireland",
+    "iso2Code": "IE"
+  },
+  {
+    "id": "IRN",
+    "name": "Iran, Islamic Rep.",
+    "iso2Code": "IR"
+  },
+  {
+    "id": "IRQ",
+    "name": "Iraq",
+    "iso2Code": "IQ"
+  },
+  {
+    "id": "ISL",
+    "name": "Iceland",
+    "iso2Code": "IS"
+  },
+  {
+    "id": "ISR",
+    "name": "Israel",
+    "iso2Code": "IL"
+  },
+  {
+    "id": "ITA",
+    "name": "Italy",
+    "iso2Code": "IT"
+  },
+  {
+    "id": "JAM",
+    "name": "Jamaica",
+    "iso2Code": "JM"
+  },
+  {
+    "id": "JOR",
+    "name": "Jordan",
+    "iso2Code": "JO"
+  },
+  {
+    "id": "JPN",
+    "name": "Japan",
+    "iso2Code": "JP"
+  },
+  {
+    "id": "KAZ",
+    "name": "Kazakhstan",
+    "iso2Code": "KZ"
+  },
+  {
+    "id": "KEN",
+    "name": "Kenya",
+    "iso2Code": "KE"
+  },
+  {
+    "id": "KGZ",
+    "name": "Kyrgyz Republic",
+    "iso2Code": "KG"
+  },
+  {
+    "id": "KHM",
+    "name": "Cambodia",
+    "iso2Code": "KH"
+  },
+  {
+    "id": "KIR",
+    "name": "Kiribati",
+    "iso2Code": "KI"
+  },
+  {
+    "id": "KNA",
+    "name": "St. Kitts and Nevis",
+    "iso2Code": "KN"
+  },
+  {
+    "id": "KOR",
+    "name": "Korea, Rep.",
+    "iso2Code": "KR"
+  },
+  {
+    "id": "KWT",
+    "name": "Kuwait",
+    "iso2Code": "KW"
+  },
+  {
+    "id": "LAO",
+    "name": "Lao PDR",
+    "iso2Code": "LA"
+  },
+  {
+    "id": "LBN",
+    "name": "Lebanon",
+    "iso2Code": "LB"
+  },
+  {
+    "id": "LBR",
+    "name": "Liberia",
+    "iso2Code": "LR"
+  },
+  {
+    "id": "LBY",
+    "name": "Libya",
+    "iso2Code": "LY"
+  },
+  {
+    "id": "LCA",
+    "name": "St. Lucia",
+    "iso2Code": "LC"
+  },
+  {
+    "id": "LIE",
+    "name": "Liechtenstein",
+    "iso2Code": "LI"
+  },
+  {
+    "id": "LKA",
+    "name": "Sri Lanka",
+    "iso2Code": "LK"
+  },
+  {
+    "id": "LSO",
+    "name": "Lesotho",
+    "iso2Code": "LS"
+  },
+  {
+    "id": "LTU",
+    "name": "Lithuania",
+    "iso2Code": "LT"
+  },
+  {
+    "id": "LUX",
+    "name": "Luxembourg",
+    "iso2Code": "LU"
+  },
+  {
+    "id": "LVA",
+    "name": "Latvia",
+    "iso2Code": "LV"
+  },
+  {
+    "id": "MAC",
+    "name": "Macao SAR, China",
+    "iso2Code": "MO"
+  },
+  {
+    "id": "MAF",
+    "name": "St. Martin (French part)",
+    "iso2Code": "MF"
+  },
+  {
+    "id": "MAR",
+    "name": "Morocco",
+    "iso2Code": "MA"
+  },
+  {
+    "id": "MCO",
+    "name": "Monaco",
+    "iso2Code": "MC"
+  },
+  {
+    "id": "MDA",
+    "name": "Moldova",
+    "iso2Code": "MD"
+  },
+  {
+    "id": "MDG",
+    "name": "Madagascar",
+    "iso2Code": "MG"
+  },
+  {
+    "id": "MDV",
+    "name": "Maldives",
+    "iso2Code": "MV"
+  },
+  {
+    "id": "MEX",
+    "name": "Mexico",
+    "iso2Code": "MX"
+  },
+  {
+    "id": "MHL",
+    "name": "Marshall Islands",
+    "iso2Code": "MH"
+  },
+  {
+    "id": "MKD",
+    "name": "North Macedonia",
+    "iso2Code": "MK"
+  },
+  {
+    "id": "MLI",
+    "name": "Mali",
+    "iso2Code": "ML"
+  },
+  {
+    "id": "MLT",
+    "name": "Malta",
+    "iso2Code": "MT"
+  },
+  {
+    "id": "MMR",
+    "name": "Myanmar",
+    "iso2Code": "MM"
+  },
+  {
+    "id": "MNE",
+    "name": "Montenegro",
+    "iso2Code": "ME"
+  },
+  {
+    "id": "MNG",
+    "name": "Mongolia",
+    "iso2Code": "MN"
+  },
+  {
+    "id": "MNP",
+    "name": "Northern Mariana Islands",
+    "iso2Code": "MP"
+  },
+  {
+    "id": "MOZ",
+    "name": "Mozambique",
+    "iso2Code": "MZ"
+  },
+  {
+    "id": "MRT",
+    "name": "Mauritania",
+    "iso2Code": "MR"
+  },
+  {
+    "id": "MUS",
+    "name": "Mauritius",
+    "iso2Code": "MU"
+  },
+  {
+    "id": "MWI",
+    "name": "Malawi",
+    "iso2Code": "MW"
+  },
+  {
+    "id": "MYS",
+    "name": "Malaysia",
+    "iso2Code": "MY"
+  },
+  {
+    "id": "NAM",
+    "name": "Namibia",
+    "iso2Code": "NA"
+  },
+  {
+    "id": "NCL",
+    "name": "New Caledonia",
+    "iso2Code": "NC"
+  },
+  {
+    "id": "NER",
+    "name": "Niger",
+    "iso2Code": "NE"
+  },
+  {
+    "id": "NGA",
+    "name": "Nigeria",
+    "iso2Code": "NG"
+  },
+  {
+    "id": "NIC",
+    "name": "Nicaragua",
+    "iso2Code": "NI"
+  },
+  {
+    "id": "NLD",
+    "name": "Netherlands",
+    "iso2Code": "NL"
+  },
+  {
+    "id": "NOR",
+    "name": "Norway",
+    "iso2Code": "NO"
+  },
+  {
+    "id": "NPL",
+    "name": "Nepal",
+    "iso2Code": "NP"
+  },
+  {
+    "id": "NRU",
+    "name": "Naoero",
+    "iso2Code": "NR"
+  },
+  {
+    "id": "NZL",
+    "name": "New Zealand",
+    "iso2Code": "NZ"
+  },
+  {
+    "id": "OMN",
+    "name": "Oman",
+    "iso2Code": "OM"
+  },
+  {
+    "id": "PAK",
+    "name": "Pakistan",
+    "iso2Code": "PK"
+  },
+  {
+    "id": "PAN",
+    "name": "Panama",
+    "iso2Code": "PA"
+  },
+  {
+    "id": "PER",
+    "name": "Peru",
+    "iso2Code": "PE"
+  },
+  {
+    "id": "PHL",
+    "name": "Philippines",
+    "iso2Code": "PH"
+  },
+  {
+    "id": "PLW",
+    "name": "Palau",
+    "iso2Code": "PW"
+  },
+  {
+    "id": "PNG",
+    "name": "Papua New Guinea",
+    "iso2Code": "PG"
+  },
+  {
+    "id": "POL",
+    "name": "Poland",
+    "iso2Code": "PL"
+  },
+  {
+    "id": "PRI",
+    "name": "Puerto Rico (US)",
+    "iso2Code": "PR"
+  },
+  {
+    "id": "PRK",
+    "name": "Korea, Dem. People's Rep.",
+    "iso2Code": "KP"
+  },
+  {
+    "id": "PRT",
+    "name": "Portugal",
+    "iso2Code": "PT"
+  },
+  {
+    "id": "PRY",
+    "name": "Paraguay",
+    "iso2Code": "PY"
+  },
+  {
+    "id": "PSE",
+    "name": "West Bank and Gaza",
+    "iso2Code": "PS"
+  },
+  {
+    "id": "PYF",
+    "name": "French Polynesia",
+    "iso2Code": "PF"
+  },
+  {
+    "id": "QAT",
+    "name": "Qatar",
+    "iso2Code": "QA"
+  },
+  {
+    "id": "ROU",
+    "name": "Romania",
+    "iso2Code": "RO"
+  },
+  {
+    "id": "RUS",
+    "name": "Russian Federation",
+    "iso2Code": "RU"
+  },
+  {
+    "id": "RWA",
+    "name": "Rwanda",
+    "iso2Code": "RW"
+  },
+  {
+    "id": "SAU",
+    "name": "Saudi Arabia",
+    "iso2Code": "SA"
+  },
+  {
+    "id": "SDN",
+    "name": "Sudan",
+    "iso2Code": "SD"
+  },
+  {
+    "id": "SEN",
+    "name": "Senegal",
+    "iso2Code": "SN"
+  },
+  {
+    "id": "SGP",
+    "name": "Singapore",
+    "iso2Code": "SG"
+  },
+  {
+    "id": "SLB",
+    "name": "Solomon Islands",
+    "iso2Code": "SB"
+  },
+  {
+    "id": "SLE",
+    "name": "Sierra Leone",
+    "iso2Code": "SL"
+  },
+  {
+    "id": "SLV",
+    "name": "El Salvador",
+    "iso2Code": "SV"
+  },
+  {
+    "id": "SMR",
+    "name": "San Marino",
+    "iso2Code": "SM"
+  },
+  {
+    "id": "SOM",
+    "name": "Somalia, Fed. Rep.",
+    "iso2Code": "SO"
+  },
+  {
+    "id": "SRB",
+    "name": "Serbia",
+    "iso2Code": "RS"
+  },
+  {
+    "id": "SSD",
+    "name": "South Sudan",
+    "iso2Code": "SS"
+  },
+  {
+    "id": "STP",
+    "name": "Sao Tome and Principe",
+    "iso2Code": "ST"
+  },
+  {
+    "id": "SUR",
+    "name": "Suriname",
+    "iso2Code": "SR"
+  },
+  {
+    "id": "SVK",
+    "name": "Slovak Republic",
+    "iso2Code": "SK"
+  },
+  {
+    "id": "SVN",
+    "name": "Slovenia",
+    "iso2Code": "SI"
+  },
+  {
+    "id": "SWE",
+    "name": "Sweden",
+    "iso2Code": "SE"
+  },
+  {
+    "id": "SWZ",
+    "name": "Eswatini",
+    "iso2Code": "SZ"
+  },
+  {
+    "id": "SXM",
+    "name": "Sint Maarten (Dutch part)",
+    "iso2Code": "SX"
+  },
+  {
+    "id": "SYC",
+    "name": "Seychelles",
+    "iso2Code": "SC"
+  },
+  {
+    "id": "SYR",
+    "name": "Syrian Arab Republic",
+    "iso2Code": "SY"
+  },
+  {
+    "id": "TCA",
+    "name": "Turks and Caicos Islands",
+    "iso2Code": "TC"
+  },
+  {
+    "id": "TCD",
+    "name": "Chad",
+    "iso2Code": "TD"
+  },
+  {
+    "id": "TGO",
+    "name": "Togo",
+    "iso2Code": "TG"
+  },
+  {
+    "id": "THA",
+    "name": "Thailand",
+    "iso2Code": "TH"
+  },
+  {
+    "id": "TJK",
+    "name": "Tajikistan",
+    "iso2Code": "TJ"
+  },
+  {
+    "id": "TKM",
+    "name": "Turkmenistan",
+    "iso2Code": "TM"
+  },
+  {
+    "id": "TLS",
+    "name": "Timor-Leste",
+    "iso2Code": "TL"
+  },
+  {
+    "id": "TON",
+    "name": "Tonga",
+    "iso2Code": "TO"
+  },
+  {
+    "id": "TTO",
+    "name": "Trinidad and Tobago",
+    "iso2Code": "TT"
+  },
+  {
+    "id": "TUN",
+    "name": "Tunisia",
+    "iso2Code": "TN"
+  },
+  {
+    "id": "TUR",
+    "name": "Turkiye",
+    "iso2Code": "TR"
+  },
+  {
+    "id": "TUV",
+    "name": "Tuvalu",
+    "iso2Code": "TV"
+  },
+  {
+    "id": "TZA",
+    "name": "Tanzania",
+    "iso2Code": "TZ"
+  },
+  {
+    "id": "UGA",
+    "name": "Uganda",
+    "iso2Code": "UG"
+  },
+  {
+    "id": "UKR",
+    "name": "Ukraine",
+    "iso2Code": "UA"
+  },
+  {
+    "id": "URY",
+    "name": "Uruguay",
+    "iso2Code": "UY"
+  },
+  {
+    "id": "USA",
+    "name": "United States",
+    "iso2Code": "US"
+  },
+  {
+    "id": "UZB",
+    "name": "Uzbekistan",
+    "iso2Code": "UZ"
+  },
+  {
+    "id": "VCT",
+    "name": "St. Vincent and the Grenadines",
+    "iso2Code": "VC"
+  },
+  {
+    "id": "VEN",
+    "name": "Venezuela, RB",
+    "iso2Code": "VE"
+  },
+  {
+    "id": "VGB",
+    "name": "British Virgin Islands",
+    "iso2Code": "VG"
+  },
+  {
+    "id": "VIR",
+    "name": "Virgin Islands (U.S.)",
+    "iso2Code": "VI"
+  },
+  {
+    "id": "VNM",
+    "name": "Viet Nam",
+    "iso2Code": "VN"
+  },
+  {
+    "id": "VUT",
+    "name": "Vanuatu",
+    "iso2Code": "VU"
+  },
+  {
+    "id": "WSM",
+    "name": "Samoa",
+    "iso2Code": "WS"
+  },
+  {
+    "id": "XKX",
+    "name": "Kosovo",
+    "iso2Code": "XK"
+  },
+  {
+    "id": "YEM",
+    "name": "Yemen, Rep.",
+    "iso2Code": "YE"
+  },
+  {
+    "id": "ZAF",
+    "name": "South Africa",
+    "iso2Code": "ZA"
+  },
+  {
+    "id": "ZMB",
+    "name": "Zambia",
+    "iso2Code": "ZM"
+  },
+  {
+    "id": "ZWE",
+    "name": "Zimbabwe",
+    "iso2Code": "ZW"
+  }
+]

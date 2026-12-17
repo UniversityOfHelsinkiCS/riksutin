@@ -1,8 +1,8 @@
-/* eslint-disable no-console */
 import Parser from 'rss-parser'
 import jsdom from 'jsdom'
-import { get, setPermanent } from '../util/redis'
-import { LOG_CACHE, NO_CACHE, SAFETY_LEVEL_BASE_URL } from '@userconfig'
+import { getCached, logCache, setPermanent } from '../util/redis'
+import { reportSourceIssueOnce } from '../util/sentry'
+import { NO_CACHE, SAFETY_LEVEL_BASE_URL } from '@userconfig'
 import logger from '../util/logger'
 
 type SafetyLevel = [string, number]
@@ -19,14 +19,13 @@ export const cacheSafetyLevel = async (code: string) => {
   })
 
   const url = getUrl(code)
-
-  if (LOG_CACHE) {
-    console.log('HTTP REQUEST ', url)
-  }
+  logCache('fetching', url)
 
   try {
     const response = await fetch(url)
+    // countries without a travel advisory
     if (response.status === 404) {
+      await setPermanent(url, 1)
       return 1
     }
 
@@ -77,16 +76,13 @@ const fetchSafetyLevelData = async (code: string) => {
   }
 
   const url = getUrl(code)
-
-  if (LOG_CACHE) {
-    console.log('FROM CACHE', url)
-  }
-  let safetyLevelRisk: any = await get(url)
-  if (NO_CACHE || !safetyLevelRisk) {
-    safetyLevelRisk = await cacheSafetyLevel(code)
+  const level = NO_CACHE ? await cacheSafetyLevel(code) : await getCached<number>(url)
+  if (level === null || level < 0) {
+    reportSourceIssueOnce(url, 'safetyLevel', `No safety level for ${code}, returning null`)
+    return null
   }
 
-  return safetyLevelRisk
+  return level
 }
 
 export default fetchSafetyLevelData

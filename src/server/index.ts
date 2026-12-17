@@ -15,7 +15,7 @@ import setupAuthentication from './util/authentication'
 import { connectToDatabase } from './db/connection'
 import seed from './db/seeders'
 import startRiskCron from './util/cron/riskReEvaluation/riskReEvaluation'
-import startCacheCron from './util/cron/cache'
+import startCacheCron, { warmUpCache } from './util/cron/cache'
 import startStateMonitorCron from './util/cron/stateMonitor/stateMonitor'
 
 const app = express()
@@ -45,6 +45,7 @@ if (process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'test') {
 
 app.listen(PORT, async () => {
   await connectToDatabase()
+  await warmUpCache()
   if (process.env.NODE_ENV !== 'production') {
     await seed()
   }

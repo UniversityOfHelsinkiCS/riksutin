@@ -1,0 +1,198 @@
+[
+  {
+    "country_code": "AF",
+    "has_lists": true
+  },
+  {
+    "country_code": "BY",
+    "has_lists": true
+  },
+  {
+    "country_code": "BA",
+    "has_lists": false
+  },
+  {
+    "country_code": "BI",
+    "has_lists": true
+  },
+  {
+    "country_code": "CF",
+    "has_lists": true
+  },
+  {
+    "country_code": "CN",
+    "has_lists": true
+  },
+  {
+    "country_code": "KP",
+    "has_lists": true
+  },
+  {
+    "country_code": "CD",
+    "has_lists": true
+  },
+  {
+    "country_code": "GT",
+    "has_lists": true
+  },
+  {
+    "country_code": "GN",
+    "has_lists": true
+  },
+  {
+    "country_code": "GW",
+    "has_lists": true
+  },
+  {
+    "country_code": "HT",
+    "has_lists": true
+  },
+  {
+    "country_code": "HT",
+    "has_lists": false
+  },
+  {
+    "country_code": "IR",
+    "has_lists": true
+  },
+  {
+    "country_code": "IR",
+    "has_lists": true
+  },
+  {
+    "country_code": "IR",
+    "has_lists": true
+  },
+  {
+    "country_code": "IQ",
+    "has_lists": true
+  },
+  {
+    "country_code": "LB",
+    "has_lists": true
+  },
+  {
+    "country_code": "LB",
+    "has_lists": true
+  },
+  {
+    "country_code": "LB",
+    "has_lists": false
+  },
+  {
+    "country_code": "LY",
+    "has_lists": false
+  },
+  {
+    "country_code": "LY",
+    "has_lists": true
+  },
+  {
+    "country_code": "ML",
+    "has_lists": true
+  },
+  {
+    "country_code": "MD",
+    "has_lists": true
+  },
+  {
+    "country_code": "MD",
+    "has_lists": true
+  },
+  {
+    "country_code": "ME",
+    "has_lists": false
+  },
+  {
+    "country_code": "MM",
+    "has_lists": true
+  },
+  {
+    "country_code": "NI",
+    "has_lists": true
+  },
+  {
+    "country_code": "NE",
+    "has_lists": true
+  },
+  {
+    "country_code": "RU",
+    "has_lists": true
+  },
+  {
+    "country_code": "RU",
+    "has_lists": true
+  },
+  {
+    "country_code": "RU",
+    "has_lists": true
+  },
+  {
+    "country_code": "RS",
+    "has_lists": false
+  },
+  {
+    "country_code": "SO",
+    "has_lists": true
+  },
+  {
+    "country_code": "SS",
+    "has_lists": true
+  },
+  {
+    "country_code": "SD",
+    "has_lists": true
+  },
+  {
+    "country_code": "SD",
+    "has_lists": true
+  },
+  {
+    "country_code": "SY",
+    "has_lists": true
+  },
+  {
+    "country_code": "SY",
+    "has_lists": false
+  },
+  {
+    "country_code": "TN",
+    "has_lists": true
+  },
+  {
+    "country_code": "TR",
+    "has_lists": true
+  },
+  {
+    "country_code": "UA",
+    "has_lists": false
+  },
+  {
+    "country_code": "UA",
+    "has_lists": true
+  },
+  {
+    "country_code": "UA",
+    "has_lists": true
+  },
+  {
+    "country_code": "UA",
+    "has_lists": false
+  },
+  {
+    "country_code": "US",
+    "has_lists": false
+  },
+  {
+    "country_code": "VE",
+    "has_lists": true
+  },
+  {
+    "country_code": "YE",
+    "has_lists": true
+  },
+  {
+    "country_code": "ZW",
+    "has_lists": true
+  }
+]

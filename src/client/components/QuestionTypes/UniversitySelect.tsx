@@ -33,7 +33,7 @@ const UniversitySelect = ({ control, question, selectedCountry }: InputProps) =>
     return <LoadingProgress />
   }
 
-  const autocompleteOptions = country?.universities.sort() ?? question.optionData.options
+  const autocompleteOptions = country?.universities?.sort() ?? question.optionData.options
 
   return (
     <>

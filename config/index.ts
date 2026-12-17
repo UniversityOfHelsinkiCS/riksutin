@@ -56,8 +56,8 @@ export const ACADEMIC_FREEDOM_URL =
   'https://ourworldindata.org/grapher/academic-freedom-index.csv?useColumnShortNames=true'
 export const WJP_BASE_URL = process.env.WJP_BASE_URL ?? 'https://worldjusticeproject.org/rule-of-law-index'
 
-export const NO_CACHE = process.env.NO_CACHE ?? false
-export const LOG_CACHE = process.env.LOG_CACHE ?? false
+export const NO_CACHE = process.env.NO_CACHE === 'true'
+export const LOG_CACHE = process.env.LOG_CACHE === 'true'
 
 // EXTERNAL
 import type { InstanceExports } from '@config'

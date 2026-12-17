@@ -1,11 +1,11 @@
-/* eslint-disable no-console */
 import jsdom from 'jsdom'
 
-import { get, setPermanent } from '../../util/redis'
+import { getCached, getPermanent, logCache, setPermanent } from '../../util/redis'
 import logger from '../../util/logger'
-import { UNIVERSITIES_URL, NO_CACHE, LOG_CACHE } from '@userconfig'
+import { reportSourceIssueOnce } from '../../util/sentry'
+import { UNIVERSITIES_URL, NO_CACHE } from '@userconfig'
 
-const normalizeCountryName = (countryName: string) => {
+export const normalizeCountryName = (countryName: string) => {
   if (countryName === 'United States') {
     return 'United States of America'
   }
@@ -48,7 +48,7 @@ const normalizeCountryName = (countryName: string) => {
   if (countryName === 'Viet Nam') {
     return 'Vietnam'
   }
-  if (countryName === 'Egypt, Arab rep.') {
+  if (countryName === 'Egypt, Arab Rep.') {
     return 'Egypt'
   }
   if (countryName === 'Gambia, The') {
@@ -58,7 +58,7 @@ const normalizeCountryName = (countryName: string) => {
     return 'Iran (Islamic Republic of)'
   }
   if (countryName === 'Kyrgyz Republic') {
-    return 'Kyrgyzstan)'
+    return 'Kyrgyzstan'
   }
   if (countryName === 'Lao PDR') {
     return "Lao People's Democratic Republic"
@@ -74,7 +74,11 @@ const normalizeCountryName = (countryName: string) => {
 
 const getKey = countryName => `${UNIVERSITIES_URL}?country=${countryName}`
 
-export const cacheUniversityData = async (countryName: string) => {
+// throws on a failure and keeps the stored list
+export const cacheUniversityData = async (countryName: string): Promise<string[]> => {
+  const key = getKey(countryName)
+  logCache('fetching', key)
+
   const formdata = new FormData()
 
   formdata.append('Chp1', countryName)
@@ -85,20 +89,21 @@ export const cacheUniversityData = async (countryName: string) => {
     body: formdata,
   })
 
-  const key = getKey(countryName)
-
   if (!response.ok) {
-    logger.warn(`University fetch failed: HTTP ${response.status}`, { key })
-    return null
-  }
-
-  if (LOG_CACHE) {
-    console.log('HTTP POST REQUEST ', key)
+    throw new Error(`HTTP ${response.status}`)
   }
 
   const html = await response.text()
 
   const universityNames: string[] = parseHTML(html)
+
+  // some territories have no universities in WHED, losing a list is a failure
+  if (!universityNames.length) {
+    const stored = (await getPermanent(key)) as string[] | undefined
+    if (stored?.length) {
+      throw new Error(`no universities, ${stored.length} before`)
+    }
+  }
 
   await setPermanent(key, universityNames)
 
@@ -125,21 +130,17 @@ const getCountryUniversities = async (countryName: string | undefined) => {
   }
 
   const normalizedCountryName = normalizeCountryName(countryName)
+  const key = getKey(normalizedCountryName)
 
   try {
-    const key = getKey(normalizedCountryName)
-    if (LOG_CACHE) {
-      console.log('FROM CACHE ', key)
+    const names = NO_CACHE ? await cacheUniversityData(normalizedCountryName) : await getCached<string[]>(key)
+    if (!names) {
+      reportSourceIssueOnce(key, 'universities', `No universities for ${normalizedCountryName}, returning null`)
     }
-    let names: string[] | null = await get(key)
-    if (NO_CACHE || !names) {
-      names = await cacheUniversityData(normalizedCountryName)
-    }
-
     return names
   } catch (error) {
     logger.error(error)
-    return []
+    return null
   }
 }
 

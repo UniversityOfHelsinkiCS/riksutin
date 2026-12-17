@@ -56,7 +56,7 @@ const getCountryRisks = async (countryData: CountryData, formData: FormValues) =
     ...countryData,
     name: country?.name,
     sanctions: countryData.sanctions * sanctionsMultiplier,
-    safetyLevel: safetyLevelMultiplier * countryData.safetyLevel,
+    safetyLevel: safetyLevelMultiplier * (countryData.safetyLevel ?? 0),
     gdpr: gdprRiskLevel,
   }
 

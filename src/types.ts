@@ -59,7 +59,7 @@ export type CountryData = {
   corruption: number | null
   stability: number | null
   hci: number | null
-  safetyLevel: number
+  safetyLevel: number | null
   universities: string[] | null
   sanctions: number
   gdpr: number | null

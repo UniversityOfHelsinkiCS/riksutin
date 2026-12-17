@@ -1,56 +1,26 @@
-/* eslint-disable no-console */
-import { getPermanent, setPermanent } from '../../util/redis'
-import { WORLDBANK_BASE_URL, NO_CACHE, LOG_CACHE, inProduction } from '@userconfig'
-import * as Sentry from '@sentry/node'
+import { NO_CACHE } from '@userconfig'
 
-const params = 'per_page=1000&format=json'
+import { getCached, logCache, setPermanent } from '../../util/redis'
+import { reportSourceIssue } from '../../util/sentry'
+import { fromBundled } from '../bundled/fallback'
+import { sources } from '../sources'
+import { fetchCountries, type Country } from '../upstream/countries'
 
-/* countries */
-
-export const getCountryData = async () => {
-  const url = `${WORLDBANK_BASE_URL}/countries?${params}`
-
-  const cached = await getPermanent(url)
-
-  if (!NO_CACHE && cached) {
-    if (LOG_CACHE) {
-      console.log('FROM CACHE', url)
-    }
-    return cached
-  }
-
-  if (LOG_CACHE) {
-    console.log('fetch HTTP REQUEST ', url)
-  }
-
-  const data = await cacheCountryData()
-
-  return data
-}
+export const countriesKey = sources.countries.url
 
 export const cacheCountryData = async () => {
-  const url = `${WORLDBANK_BASE_URL}/countries?${params}`
-
-  if (LOG_CACHE) {
-    console.log('HTTP REQUEST ', url)
-  }
-
+  logCache('fetching', countriesKey)
   try {
-    const response = await fetch(url)
-    const [_, data] = await response.json()
-
-    const countries = data
-      .filter(({ region }) => region.value !== 'Aggregates')
-      .map(c => ({ id: c.id, name: c.name, iso2Code: c.iso2Code }))
-
-    await setPermanent(url, countries)
-
+    const countries = await fetchCountries()
+    await setPermanent(countriesKey, countries)
     return countries
   } catch (error) {
-    console.log('failed caching: HTTP get', url, error)
-    if (inProduction) {
-      Sentry.captureException(error)
-    }
-    return []
+    reportSourceIssue('countries', `Refresh failed: ${(error as Error).message}`)
+    return null
   }
+}
+
+export const getCountryData = async (): Promise<Country[]> => {
+  const countries = NO_CACHE ? await cacheCountryData() : await getCached<Country[]>(countriesKey)
+  return countries ?? fromBundled('countries')
 }

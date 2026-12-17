@@ -110,7 +110,7 @@ const list: Source[] = [
     label: 'Universities (WHED)',
     url: UNIVERSITIES_URL,
     kind: 'live',
-    howToFix: `University list refresh failed; the last known lists are still in use. Check that a POST to ${UNIVERSITIES_URL} with \`Chp1=<country>\` still returns results, fix \`src/server/data/whed/countryUniversities.ts\`, ${refresh}`,
+    howToFix: `University list refresh failed; the last known lists are still in use. Check that a POST to ${UNIVERSITIES_URL} with \`Chp1=<country>\` still returns results, fix \`src/server/data/whed/countryUniversities.ts\`, ${refresh} If WHED really lists no universities for a country any more, delete the key \`${UNIVERSITIES_URL}?country=<name>\` from the \`caches\` table and Redis; the next refresh stores the empty list.`,
   },
 ]
 
