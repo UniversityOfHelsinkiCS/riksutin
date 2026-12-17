@@ -204,6 +204,15 @@ entryRouter.post('/:entryId/send-email', async (req: RequestWithUser, res: any) 
 })
 
 // Control Report routes
+const notifyControlReportStarted = async (entry: Entry) => {
+  try {
+    await sendControlReportStartedEmail(entry)
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Failed to send control report started notification:', error)
+  }
+}
+
 entryRouter.post('/:entryId/control-report', adminHandler, async (req: RequestWithUser, res: any) => {
   const { entryId } = req.params
   const userId = req.user?.id
@@ -237,12 +246,8 @@ entryRouter.post('/:entryId/control-report', adminHandler, async (req: RequestWi
     })
   }
 
-  // Send notification email to filler when manual processing starts
-  try {
-    await sendControlReportStartedEmail(entry)
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Failed to send control report started notification:', error)
+  if (!adminOnly) {
+    await notifyControlReportStarted(entry)
   }
 
   return res.status(201).send(newReport.toJSON())
@@ -270,10 +275,16 @@ entryRouter.put('/:entryId/control-report/:reportId', adminHandler, async (req: 
     return res.status(404).send('Control report not found')
   }
 
+  const becameVisible = report.adminOnly && !adminOnly
+
   await report.update({
     text,
     adminOnly,
   })
+
+  if (becameVisible) {
+    await notifyControlReportStarted(entry)
+  }
 
   return res.status(200).send(report.toJSON())
 })

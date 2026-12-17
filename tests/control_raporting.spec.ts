@@ -190,6 +190,8 @@ test.describe('käsittelytoimenpide feature', () => {
   })
 
   test('admin adds an admin-only control report', async () => {
+    await fetch('http://localhost:3000/pate/reset')
+
     // Create admin-only control report via API
     const response = await fetch(`${baseUrl}/api/entries/${entryId}/control-report`, {
       method: 'POST',
@@ -197,6 +199,10 @@ test.describe('käsittelytoimenpide feature', () => {
       body: JSON.stringify({ text: 'Tämä on salainen toimenpide', adminOnly: true }),
     })
     expect(response.status).toBe(201)
+
+    // Admin-only report must not notify the filler
+    const pateResponse = await fetch('http://localhost:3000/pate')
+    expect(await pateResponse.json()).toHaveLength(0)
 
     // Reload admin entry page to verify
     await page.goto(`/admin/entry/${entryId}`)
@@ -224,6 +230,35 @@ test.describe('käsittelytoimenpide feature', () => {
     await expect(page.getByTestId('control-report-admin-only').getByText('Tämä on salainen toimenpide')).toBeVisible()
     await expect(page.getByTestId('control-report-item').getByText('Tämä on ensimmäinen toimenpide')).toBeVisible()
     await expect(page.getByTestId('control-report-admin-only')).toBeVisible()
+  })
+
+  test('making an admin-only report visible sends notification email', async () => {
+    const entryRes = await fetch(`${baseUrl}/api/entries/${entryId}`)
+    const entry = await entryRes.json()
+    const report = entry.controlReports.find((r: any) => r.text === 'Tämä on salainen toimenpide')
+
+    const updateReport = (adminOnly: boolean) =>
+      fetch(`${baseUrl}/api/entries/${entryId}/control-report/${report.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: report.text, adminOnly }),
+      })
+
+    await fetch('http://localhost:3000/pate/reset')
+    expect((await updateReport(false)).status).toBe(200)
+
+    const pateResponse = await fetch('http://localhost:3000/pate')
+    const data = await pateResponse.json()
+    const startedEmail = data.find((m: any) =>
+      m.emails?.some((e: any) => e.subject === '[risk-i] Riskiarvion käsittely aloitettu')
+    )
+    expect(startedEmail).toBeTruthy()
+
+    // Hiding it again must not notify
+    await fetch('http://localhost:3000/pate/reset')
+    expect((await updateReport(true)).status).toBe(200)
+    const hiddenResponse = await fetch('http://localhost:3000/pate')
+    expect(await hiddenResponse.json()).toHaveLength(0)
   })
 
   test('admin changes entry state to APPROVED', async () => {
