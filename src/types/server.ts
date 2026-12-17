@@ -182,6 +182,14 @@ export type Error = {
   error: string
 }
 
+export type DataSet = {
+  source: string
+  url: string
+  year: number
+  fetchedAt: string
+  values: Record<string, number>
+}
+
 declare module 'express-session' {
   interface SessionData {
     returnUrl?: string

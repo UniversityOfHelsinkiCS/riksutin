@@ -7,10 +7,9 @@ import { getPermanent } from '../util/redis'
 import fetchSafetyLevelData from '../data/safetyLevel'
 import getCountryUniversities from '../data/whed/countryUniversities'
 import fetchSanctionsData, { cacheSanctionsData } from '../data/sanctions/sanctionsMap'
-import parseRuleOfLaw from '../data/ruleOfLaw/parseRuleOfLaw'
 import { getCountries } from '../services/countries'
-import getHumanDevelopment from '../data/humanDevelopment'
-import getAcademicFreedom from '../data/academicfreedom'
+import { getBundled } from '../data/bundled'
+import { academicFreedomLevel, getLevel, hdiLevel, ruleOfLawLevel } from '../data/levels'
 import { getWarnings } from '../services/warning'
 import { cacheCountryData } from '../data/worldbank/util'
 import adminHandler from '../middleware/admin'
@@ -29,13 +28,12 @@ export const getCountryData = async (code: string | undefined): Promise<CountryD
 
   const { corruption, stability } = await getGovernanceRisks(countryId)
 
-  // eslint-disable-next-line @typescript-eslint/await-thenable
-  const hci = await getHumanDevelopment(name, countryId)
+  const hci = getLevel(getBundled('hdi').values, countryId, hdiLevel)
   const safetyLevel = await fetchSafetyLevelData(code)
   const universities = await getCountryUniversities(name)
   const sanctions = await fetchSanctionsData(code)
-  const ruleOfLaw = parseRuleOfLaw(name)
-  const academicFreedom = getAcademicFreedom(countryId)
+  const ruleOfLaw = getLevel(getBundled('ruleOfLaw').values, countryId, ruleOfLawLevel)
+  const academicFreedom = getLevel(getBundled('academicFreedom').values, countryId, academicFreedomLevel)
 
   return {
     name,

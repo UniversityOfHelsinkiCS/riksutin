@@ -1,0 +1,46 @@
+import type { DataSet } from '@server/types'
+
+export type ToLevel = (value: number | undefined) => number | null
+
+// A missing country is kept at 3 on purpose
+export const hdiLevel: ToLevel = rank => {
+  if (rank === undefined) {
+    return 3
+  }
+  if (rank <= 64) {
+    return 1
+  }
+  if (rank <= 128) {
+    return 2
+  }
+  return 3
+}
+
+export const academicFreedomLevel: ToLevel = value => {
+  if (value === undefined) {
+    return null
+  }
+  if (value > 0.66) {
+    return 1
+  }
+  if (value > 0.33) {
+    return 2
+  }
+  return 3
+}
+
+export const ruleOfLawLevel: ToLevel = score => {
+  if (score === undefined) {
+    return null
+  }
+  if (score < 0.45) {
+    return 3
+  }
+  if (score < 0.7) {
+    return 2
+  }
+  return 1
+}
+
+export const getLevel = (values: DataSet['values'], iso3: string | undefined, toLevel: ToLevel) =>
+  toLevel(iso3 ? values[iso3] : undefined)

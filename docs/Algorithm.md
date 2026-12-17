@@ -26,14 +26,14 @@ The object includes the following data. The source for data is in the brackets:
   - parameters for indicator https://data360api.worldbank.org/data360/disaggregation?datasetId=WB_WDI&indicatorId=WB_WDI_CC_PER_RNK
   - example query https://data360api.worldbank.org/data360/data?DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_PV_PER_RNK&REF_AREA=AUT&TIME_PERIOD=2023&UNIT_MEASURE=RANK&skip=0
 - Human development index [API](https://hdrdata.org/api/CompositeIndices/query?apikey=KEY_HERE&year=2023) current data 2023
-  - see https://github.com/UniversityOfHelsinkiCS/riksutin/blob/master/src/server/data/humanDevelopment/index.ts#L6
+  - bundled data in [hdi.json](../src/server/data/bundled/hdi.json)
   - for data, see
     - https://hdr.undp.org/data-center/human-development-index#/indicies/HDI
     - https://hdrdata.org/api/CompositeIndices/query?apikey=KEY_HERE&year=2023
     - https://hdr.undp.org/sites/default/files/2023-24_HDR/HDRO_data_api_manual.pdf
 - Safety level ([Ministry for Foreign Affairs of Finland's matkustustiedotteet](https://um.fi/o/rss?dctype=matkustustiedotteet), RSS feed)
 - Sanctions ([EU sanctions map API](https://sanctionsmap.eu/api/v1/regime))
-- Rule of Law ([CSV](../src/server/data/ruleOfLaw/ruleOfLaw.csv)) https://worldjusticeproject.org/, current data 2024
+- Rule of Law ([JSON](../src/server/data/bundled/ruleOfLaw.json)) https://worldjusticeproject.org/, current data 2024
   - go to https://worldjusticeproject.org/rule-of-law-index/global/2024/table open network tab, there is 2024.csv and other years
 - Universities ([WHED](https://whed.net/results_institutions.php), scraper)
 
