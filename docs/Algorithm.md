@@ -90,6 +90,8 @@ A failure at any step keeps the data in use. On Monday, the risk re-evaluation r
   - data older than `maxAgeYears`
   - a request served from the bundled file
   - per-country safety level or WHED failures for the same country two runs in a row, or WHED universities for fewer than 100 countries
+  - a country the World Bank renamed, since WHED is searched by name and may need a new entry in `normalizeCountryName`
+  - Kosovo or Palestine missing from the academic freedom data, which usually means OWID renamed them and `ALIASES` in `academicFreedom.ts` needs updating
 
 ### When someone has to act
 

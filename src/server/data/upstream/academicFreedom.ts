@@ -1,5 +1,6 @@
 import type { DataSet } from '@server/types'
 
+import { reportDataIssue } from '../../util/sentry'
 import { academicFreedomLevel } from '../levels'
 import { sources } from '../sources'
 import { dataError, fetchFile, isIso3, parseRecords, today } from './util'
@@ -38,6 +39,15 @@ export const fetchAcademicFreedom = async (): Promise<DataSet> => {
       continue
     }
     latest[code] = { year, value }
+  }
+
+  // a renamed alias would silently leave its country unknown
+  const unmatched = Object.entries(ALIASES).filter(([, code]) => !latest[code])
+  if (unmatched.length) {
+    reportDataIssue(
+      'academicFreedom-aliases',
+      `Academic freedom: no value for ${unmatched.map(([from, code]) => `${code} (${from})`).join(', ')}, so it shows as unknown. OWID may have renamed it: check ${url} and update ALIASES in src/server/data/upstream/academicFreedom.ts.`
+    )
   }
 
   const entries = Object.entries(latest)
