@@ -32,26 +32,57 @@ test.describe('data refresh', () => {
       const response = await refresh(source)
       expect(response.status).toBe(200)
 
-      const { status, year } = await response.json()
-      expect(year).toBe(expectedYear)
-      expect(status.lastError).toBeUndefined()
-      expect(status.lastSuccessAt).toBe(status.lastCheckedAt)
+      const row = await response.json()
+      expect(row.year).toBe(expectedYear)
+      expect(row.lastError).toBeUndefined()
+      expect(row.lastSuccessAt).toBe(row.lastCheckedAt)
+      expect(row.servedFrom).toBe('redis')
     })
   }
 
   test('a broken source keeps the stored data and records the error', async () => {
     const before = await (await refresh('ruleOfLaw')).json()
-    expect(before.status.lastError).toBeUndefined()
+    expect(before.lastError).toBeUndefined()
 
     await fetch(`${mockUrl}/wjp/broken?status=500`)
     const response = await refresh('ruleOfLaw')
     expect(response.status).toBe(200)
 
-    const { status, year } = await response.json()
-    expect(year).toBe(before.year)
-    expect(status.lastError).toContain('HTTP 500')
-    expect(status.lastErrorKind).toBe('fetch')
-    expect(status.lastSuccessAt).toBe(before.status.lastSuccessAt)
+    const row = await response.json()
+    expect(row.year).toBe(before.year)
+    expect(row.lastError).toContain('HTTP 500')
+    expect(row.lastErrorKind).toBe('fetch')
+    expect(row.lastSuccessAt).toBe(before.lastSuccessAt)
+    expect(row.howToFix).toContain('Refresh')
+  })
+
+  test('the status lists every source', async () => {
+    const response = await fetch(`${baseUrl}/api/countries/data/status`)
+    expect(response.status).toBe(200)
+
+    const rows = await response.json()
+    const byName = Object.fromEntries(rows.map(row => [row.name, row]))
+    expect(Object.keys(byName)).toEqual(
+      expect.arrayContaining([
+        'hdi',
+        'ruleOfLaw',
+        'corruption',
+        'countries',
+        'sanctions',
+        'safetyLevel',
+        'universities',
+      ])
+    )
+    expect(byName.hdi.year).toBe(2025)
+    expect(typeof byName.safetyLevel.cachedCountries).toBe('number')
+    expect(byName.safetyLevel.totalCountries).toBeGreaterThan(200)
+  })
+
+  test('the admin view shows the data table', async ({ page }) => {
+    await page.goto('/admin/debug')
+    const table = page.getByTestId('data-status-table')
+    await expect(table).toBeVisible()
+    await expect(table).toContainText('Human Development Index')
   })
 
   test('an unknown source is not found', async () => {
@@ -63,5 +94,6 @@ test.describe('data refresh', () => {
     await fetch(`${baseUrl}/api/mock/user?type=normal`)
     const response = await refresh('ruleOfLaw')
     expect(response.status).toBe(401)
+    expect((await fetch(`${baseUrl}/api/countries/data/status`)).status).toBe(401)
   })
 })

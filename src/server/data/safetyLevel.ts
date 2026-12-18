@@ -7,7 +7,8 @@ import logger from '../util/logger'
 
 type SafetyLevel = [string, number]
 
-const getUrl = code => `${SAFETY_LEVEL_BASE_URL}/o/rss?dctype=matkustustiedotteet&countrycode=${code}&lang=fi`
+export const getUrl = (code: string) =>
+  `${SAFETY_LEVEL_BASE_URL}/o/rss?dctype=matkustustiedotteet&countrycode=${code}&lang=fi`
 
 export const cacheSafetyLevel = async (code: string) => {
   const { JSDOM } = jsdom

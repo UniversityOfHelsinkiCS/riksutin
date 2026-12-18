@@ -72,7 +72,7 @@ export const normalizeCountryName = (countryName: string) => {
   return countryName
 }
 
-const getKey = countryName => `${UNIVERSITIES_URL}?country=${countryName}`
+export const getKey = (countryName: string) => `${UNIVERSITIES_URL}?country=${countryName}`
 
 // throws on a failure and keeps the stored list
 export const cacheUniversityData = async (countryName: string): Promise<string[]> => {

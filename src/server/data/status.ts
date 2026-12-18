@@ -9,7 +9,7 @@ export type DataStatus = {
   lastCheckedAt: string
   lastSuccessAt?: string
   lastError?: string
-  lastErrorKind?: 'fetch' | 'data'
+  lastErrorKind?: 'fetch' | 'data' | 'guard'
   failedCodes?: string[]
 }
 
@@ -19,6 +19,9 @@ type RunOutcome = {
   // per-country sources: the countries that failed in this run
   failedCodes?: string[]
 }
+
+// the big-change guard rejected the refresh; an admin can force it
+export class GuardError extends Error {}
 
 const statusKey = (source: SourceName) => `data-status:${source}`
 
@@ -32,9 +35,9 @@ const reportError = (
   extra: Record<string, unknown>
 ) => {
   const message = error instanceof Error ? error.message : String(error)
-  const kind = error instanceof FetchError ? 'fetch' : 'data'
+  const kind = error instanceof FetchError ? 'fetch' : error instanceof GuardError ? 'guard' : 'data'
 
-  if (kind === 'data') {
+  if (kind !== 'fetch') {
     reportSourceIssue(source, `Refresh failed: ${message}`, extra)
   } else if (previous?.lastError) {
     reportSourceIssue(source, `Refresh failed twice in a row: ${message}`, extra)

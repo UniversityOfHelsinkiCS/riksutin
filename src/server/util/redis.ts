@@ -63,3 +63,13 @@ export const getCached = async <T>(key: string): Promise<T | null> => {
   await redis.set(key, JSON.stringify(stored))
   return stored
 }
+
+// where getCached would find the key, without refilling Redis
+export const cachedIn = async (key: string): Promise<'redis' | 'db' | null> => {
+  if (await redis.exists(key)) {
+    return 'redis'
+  }
+  return (await Cache.count({ where: { key } })) ? 'db' : null
+}
+
+export const countPermanent = (keys: string[]) => Cache.count({ where: { key: keys } })

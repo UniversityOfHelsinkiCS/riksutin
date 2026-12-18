@@ -11,7 +11,7 @@ import { dataSetFromBundled } from './bundled/fallback'
 import { diffLevels, type LevelChange } from './levelDiff'
 import type { ToLevel } from './levels'
 import { sources } from './sources'
-import { recordRun } from './status'
+import { GuardError, recordRun } from './status'
 import { getCountryData } from './worldbank/util'
 
 // real yearly updates change 5–13% of countries, more means our parser broke
@@ -120,7 +120,7 @@ const refresh = async (
   const { changed, share } = diffLevels(current.values, next.values, toLevel)
   if (share > BIG_CHANGE_SHARE && !force) {
     const percent = Math.round(share * 100)
-    const error = new Error(
+    const error = new GuardError(
       `${label}: ${changed.length} countries (${percent}%) would change risk level from ${current.year} to ${next.year}, more than ${BIG_CHANGE_SHARE * 100}% points to a parser bug, e.g. ${sample(changed).join(', ')}. If the change is real, refresh with force`
     )
     await recordRun(source, { error, extra: { changed: changed.length, share, sample: sample(changed) } })

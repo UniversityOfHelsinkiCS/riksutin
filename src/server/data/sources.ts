@@ -34,7 +34,7 @@ export type Source = {
 const governanceUrl = (indicator: string) =>
   `${WORLDBANK_360_BASE_URL}/data?DATABASE_ID=WB_WDI&INDICATOR=${indicator}&TIME_PERIOD=<year>&UNIT_MEASURE=SCORE&skip=0`
 
-const refresh = 'then press Refresh in Admin → Data.'
+const refresh = 'then press Refresh in the country data table at /admin/debug.'
 
 const hdiUrl = `${HDR_BASE_URL}/<year>_HDR/HDR<yy>_Composite_indices_complete_time_series.csv`
 const ruleOfLawUrl = `${WJP_BASE_URL}/data/<year>.csv`

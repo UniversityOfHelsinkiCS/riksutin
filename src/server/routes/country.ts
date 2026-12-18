@@ -10,10 +10,8 @@ import fetchSanctionsData, { cacheSanctionsData } from '../data/sanctions/sancti
 import { getCountries } from '../services/countries'
 import { getYearlyRisks, refreshYearly } from '../data/yearly'
 import { refreshers } from '../data/refreshers'
-import { getStoredDataSet } from '../data/refresh'
-import { getStatus } from '../data/status'
+import { getDataStatus, getDataStatusRow } from '../data/dataStatus'
 import type { SourceName } from '../data/sources'
-import { isBundledSource } from '../data/bundled'
 import { getWarnings } from '../services/warning'
 import { cacheCountryData } from '../data/worldbank/util'
 import adminHandler from '../middleware/admin'
@@ -129,9 +127,9 @@ countryRouter.get('/cache/flush', adminHandler, async (req, res) => {
   return res.status(200).send({ status: 'OK' })
 })
 
-// the year in use, so callers can see a failed refresh kept the old data
-const storedYear = async (source: SourceName) =>
-  isBundledSource(source) ? ((await getStoredDataSet(source))?.year ?? null) : undefined
+countryRouter.get('/data/status', adminHandler, async (req, res) => {
+  return res.status(200).send(await getDataStatus())
+})
 
 countryRouter.post('/data/:source/refresh', adminHandler, async (req, res) => {
   const source = req.params.source as SourceName
@@ -142,7 +140,7 @@ countryRouter.post('/data/:source/refresh', adminHandler, async (req, res) => {
 
   await refresh({ force: req.body?.force === true })
 
-  return res.status(200).send({ source, status: await getStatus(source), year: await storedYear(source) })
+  return res.status(200).send(await getDataStatusRow(source))
 })
 
 countryRouter.get('/cache/debug', adminHandler, async (req, res) => {

@@ -1,6 +1,9 @@
 /* eslint-disable no-alert */
 import { useEffect, useRef, useState } from 'react'
 
+import { invalidateDataStatus } from '../../hooks/useDataStatus'
+import DataStatus from './DataStatus'
+
 // in the order "Refresh all" runs them: high risk is calculated from the data before it
 const CACHES = [
   {
@@ -8,12 +11,8 @@ const CACHES = [
     description: 'University finance units from gw.api.helsinki.fi.',
     url: '/api/faculties/cache/flush',
   },
-  {
-    title: 'Countries',
-    description:
-      'World Bank country list and governance indicators (corruption, stability), HDI, academic freedom, rule of law, and EU sanctions (sanctionsmap.eu).',
-    url: '/api/countries/cache/flush',
-  },
+  // refreshed per source in the country data table, run only by "Refresh all"
+  { title: 'Country data', url: '/api/countries/cache/flush', inDataTable: true },
   {
     title: 'Per-country data',
     description:
@@ -23,7 +22,7 @@ const CACHES = [
   {
     title: 'High risk countries',
     description:
-      'Recalculated from the cached data above, fetches nothing. Run this after refreshing Countries or Per-country data.',
+      'Recalculated from the cached data, fetches nothing. Run this after refreshing country data or Per-country data.',
     url: '/api/countries/cache/highrisk',
   },
 ]
@@ -85,6 +84,7 @@ const AdminDebugView = () => {
       const response = await fetch(url, { method: 'GET' })
       const body = await response.text()
 
+      void invalidateDataStatus()
       if (response.ok) {
         addMessage('success', `${title} refreshed: ${body}`)
       } else {
@@ -328,7 +328,7 @@ const AdminDebugView = () => {
         </button>
       </div>
 
-      <div style={{ width: '100%', maxWidth: 760, marginTop: 50 }}>
+      <div style={{ width: '100%', maxWidth: 960, marginTop: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
           <div>
             <h3 style={{ margin: 0 }}>Cached data</h3>
@@ -341,9 +341,11 @@ const AdminDebugView = () => {
             Refresh all
           </button>
         </div>
-        <table style={{ borderCollapse: 'collapse', width: '100%', marginTop: 16, fontSize: 14 }}>
+        <h4 style={{ margin: '24px 0 8px' }}>Country data</h4>
+        <DataStatus addMessage={addMessage} buttonStyle={cacheButtonStyle} />
+        <table style={{ borderCollapse: 'collapse', width: '100%', marginTop: 24, fontSize: 14 }}>
           <tbody>
-            {CACHES.map(cache => (
+            {CACHES.filter(cache => !cache.inDataTable).map(cache => (
               <tr key={cache.title}>
                 <td style={{ ...cellStyle, fontWeight: 600, whiteSpace: 'nowrap' }}>{cache.title}</td>
                 <td style={{ ...cellStyle, color: '#444' }}>{cache.description}</td>

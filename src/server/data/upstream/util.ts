@@ -18,11 +18,15 @@ export const yearUrl = (template: string, year: number) =>
 
 export const today = () => new Date().toISOString().slice(0, 10)
 
+// fetch hides the reason, e.g. ENOTFOUND, in its cause
+const reason = (error: Error & { cause?: { code?: string; message?: string } }) =>
+  error.cause?.code ?? error.cause?.message ?? error.message
+
 const send = async (source: SourceName, url: string) => {
   try {
     return await fetch(url)
   } catch (error) {
-    throw fetchError(source, url, `fetch failed: ${(error as Error).message}`)
+    throw fetchError(source, url, `could not connect (${reason(error as Error)})`)
   }
 }
 
