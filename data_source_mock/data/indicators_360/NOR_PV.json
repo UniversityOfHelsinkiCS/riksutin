@@ -1,0 +1,12 @@
+{
+  "count": 1,
+  "value": [
+    {
+      "REF_AREA": "NOR",
+      "INDICATOR": "WB_WDI_GOV_WGI_PV_SC",
+      "UNIT_MEASURE": "SCORE",
+      "TIME_PERIOD": "2023",
+      "OBS_VALUE": "82.148352"
+    }
+  ]
+}

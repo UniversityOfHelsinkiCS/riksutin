@@ -1,5 +1,5 @@
 import { sources } from '../sources'
-import { dataError } from './util'
+import { dataError, fetchOk } from './util'
 
 export type Country = { id: string; name: string; iso2Code: string }
 
@@ -8,11 +8,7 @@ const MIN_COUNTRIES = 200
 
 export const fetchCountries = async (): Promise<Country[]> => {
   const { url } = sources.countries
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw dataError('countries', url, `HTTP ${response.status}`)
-  }
-
+  const response = await fetchOk('countries', url)
   const [, data] = await response.json()
   const countries: Country[] = (Array.isArray(data) ? data : [])
     .filter(({ region }) => region?.value !== 'Aggregates')

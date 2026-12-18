@@ -1,7 +1,7 @@
 import { NO_CACHE, SANCTIONS_URL } from '@userconfig'
 import { getCached, logCache, setPermanent } from '../../util/redis'
-import { reportSourceIssue } from '../../util/sentry'
 import { fromBundled } from '../bundled/fallback'
+import { recordRun } from '../status'
 import { fetchSanctions, type Sanction } from '../upstream/sanctions'
 
 const key = SANCTIONS_URL
@@ -12,9 +12,10 @@ export const cacheSanctionsData = async () => {
   try {
     const sanctions = await fetchSanctions()
     await setPermanent(key, sanctions)
+    await recordRun('sanctions')
     return sanctions
   } catch (error) {
-    reportSourceIssue('sanctions', `Refresh failed: ${(error as Error).message}`)
+    await recordRun('sanctions', { error })
     return null
   }
 }

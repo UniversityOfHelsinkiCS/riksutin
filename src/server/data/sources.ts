@@ -81,7 +81,7 @@ const list: Source[] = [
     url: corruptionUrl,
     kind: 'live',
     maxAgeYears: 2,
-    howToFix: `Automatic corruption refresh failed; the last good data is still in use. Check that ${corruptionUrl} returns rows with \`REF_AREA\` and \`OBS_VALUE\` for a recent year, fix \`src/server/data/worldbank_api.ts\`, ${refresh}`,
+    howToFix: `Automatic corruption refresh failed; the last good data is still in use. Check that ${corruptionUrl} returns rows with \`REF_AREA\` and \`OBS_VALUE\` for a recent year, fix \`src/server/data/upstream/governance.ts\`, ${refresh}`,
   },
   {
     name: 'stability',
@@ -89,7 +89,7 @@ const list: Source[] = [
     url: stabilityUrl,
     kind: 'live',
     maxAgeYears: 2,
-    howToFix: `Automatic political stability refresh failed; the last good data is still in use. Check that ${stabilityUrl} returns rows with \`REF_AREA\` and \`OBS_VALUE\` for a recent year, fix \`src/server/data/worldbank_api.ts\`, ${refresh}`,
+    howToFix: `Automatic political stability refresh failed; the last good data is still in use. Check that ${stabilityUrl} returns rows with \`REF_AREA\` and \`OBS_VALUE\` for a recent year, fix \`src/server/data/upstream/governance.ts\`, ${refresh}`,
   },
   {
     name: 'sanctions',

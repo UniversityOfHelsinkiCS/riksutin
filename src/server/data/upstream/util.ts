@@ -7,35 +7,59 @@ const PROBE_YEARS = 4
 export const dataError = (source: SourceName, url: string, message: string) =>
   new Error(`${sources[source].label}: ${message} (${url})`)
 
+// the source couldn't be reached, as opposed to bad data
+export class FetchError extends Error {}
+
+const fetchError = (source: SourceName, url: string, message: string) =>
+  new FetchError(`${sources[source].label}: ${message} (${url})`)
+
 export const yearUrl = (template: string, year: number) =>
   template.replace(/<year>/g, String(year)).replace(/<yy>/g, String(year).slice(2))
 
 export const today = () => new Date().toISOString().slice(0, 10)
 
+const send = async (source: SourceName, url: string) => {
+  try {
+    return await fetch(url)
+  } catch (error) {
+    throw fetchError(source, url, `fetch failed: ${(error as Error).message}`)
+  }
+}
+
+export const fetchOk = async (source: SourceName, url: string) => {
+  const response = await send(source, url)
+  if (!response.ok) {
+    throw fetchError(source, url, `HTTP ${response.status}`)
+  }
+  return response
+}
+
 // null when the file is missing; WJP answers a missing year with its HTML page
 export const fetchFile = async (source: SourceName, url: string, encoding = 'utf-8') => {
-  let response: Response
-  try {
-    response = await fetch(url)
-  } catch (error) {
-    throw dataError(source, url, `fetch failed: ${(error as Error).message}`)
-  }
-
+  const response = await send(source, url)
   if (response.status === 404 || response.headers.get('content-type')?.includes('text/html')) {
     return null
   }
   if (!response.ok) {
-    throw dataError(source, url, `HTTP ${response.status}`)
+    throw fetchError(source, url, `HTTP ${response.status}`)
   }
 
   return new TextDecoder(encoding).decode(await response.arrayBuffer())
 }
 
-export const fetchNewestYear = async (source: SourceName, encoding?: string) => {
+// newest first
+export const probeYears = () => {
   const thisYear = new Date().getFullYear()
+  return Array.from({ length: PROBE_YEARS }, (_, i) => thisYear - i)
+}
+
+export const notFoundError = (source: SourceName, tried: string[]) =>
+  new FetchError(`${sources[source].label}: no file found for any year, tried ${tried.join(', ')}`)
+
+export const fetchNewestYear = async (source: SourceName, encoding?: string) => {
   const tried: string[] = []
 
-  for (let year = thisYear; year > thisYear - PROBE_YEARS; year--) {
+  for (const year of probeYears()) {
     const url = yearUrl(sources[source].url, year)
     const text = await fetchFile(source, url, encoding)
     if (text !== null) {
@@ -44,7 +68,7 @@ export const fetchNewestYear = async (source: SourceName, encoding?: string) => 
     tried.push(url)
   }
 
-  throw new Error(`${sources[source].label}: no file found for any year, tried ${tried.join(', ')}`)
+  throw notFoundError(source, tried)
 }
 
 const parseCsv = (source: SourceName, url: string, text: string, columns: boolean) => {

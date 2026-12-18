@@ -10,7 +10,8 @@ const CACHES = [
   },
   {
     title: 'Countries',
-    description: 'World Bank country list and EU sanctions (sanctionsmap.eu).',
+    description:
+      'World Bank country list and governance indicators (corruption, stability), and EU sanctions (sanctionsmap.eu).',
     url: '/api/countries/cache/flush',
   },
   {

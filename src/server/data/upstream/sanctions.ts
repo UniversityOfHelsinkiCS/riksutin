@@ -1,6 +1,6 @@
 import { SANCTIONS_URL } from '@userconfig'
 
-import { dataError } from './util'
+import { dataError, fetchOk } from './util'
 
 export type Sanction = { country_code: string; has_lists: boolean }
 
@@ -9,11 +9,7 @@ const WELL_KNOWN = ['AF', 'BY', 'CN']
 
 export const fetchSanctions = async (): Promise<Sanction[]> => {
   const url = SANCTIONS_URL
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw dataError('sanctions', url, `HTTP ${response.status}`)
-  }
-
+  const response = await fetchOk('sanctions', url)
   const { data } = await response.json()
   if (!Array.isArray(data)) {
     throw dataError('sanctions', url, 'no data array in response')

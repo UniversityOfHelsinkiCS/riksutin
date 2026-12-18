@@ -80,9 +80,9 @@ app.get('/pate/reset', async (req, res) => {
 // eslint-disable-next-line consistent-return
 app.get('/wb360/data', async (req, res) => {
   // source     data?DATABASE_ID=WB_WDI&INDICATOR=${indicator}&TIME_PERIOD=2023&UNIT_MEASURE=SCORE&skip=0
-  const { INDICATOR: indicatorCode } = req.query
+  const { INDICATOR: indicatorCode, TIME_PERIOD: year } = req.query
 
-  const valid = ['ZMB', 'AFG', 'CHN', 'BLR', 'SWE', 'DNK']
+  const valid = ['ZMB', 'AFG', 'CHN', 'BLR', 'SWE', 'DNK', 'NOR']
 
   /*
     ZMB: Sambia
@@ -91,6 +91,7 @@ app.get('/wb360/data', async (req, res) => {
     BLR: Valko-Venäjä (Belarus)
     SWE: Ruotsi
     DNK: Tanska
+    NOR: Norja
   */
 
   console.log('MOCK', indicatorCode)
@@ -98,6 +99,11 @@ app.get('/wb360/data', async (req, res) => {
   if (BROKEN_INDICATORS && !req.query.ok) {
     console.log('MOCK country indicators, broken', BROKEN_INDICATORS)
     return res.status(Number(BROKEN_INDICATORS)).send({ message: 'errored' })
+  }
+
+  // the fixtures are from 2023, later years are not published yet
+  if (Number(year) > 2023) {
+    return res.json({ count: 0, value: [] })
   }
 
   const ind = indicatorCode.includes('_CC_') ? 'CC' : 'PV'

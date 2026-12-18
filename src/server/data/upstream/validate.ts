@@ -42,7 +42,10 @@ export const validateDataSet = (dataSet: DataSet, rules: Rules) => {
 
   for (const [code, expected] of Object.entries(rules.anchors)) {
     const level = rules.toLevel(values[code])
-    if (level !== expected) {
+    // some level functions give a missing country a level
+    if (values[code] === undefined) {
+      problems.push(`anchor ${code} is missing`)
+    } else if (level !== expected) {
       problems.push(`${code} is level ${level} (value ${values[code]}), expected ${expected}`)
     }
   }

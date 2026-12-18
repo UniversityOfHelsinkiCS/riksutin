@@ -1,47 +1,35 @@
 import { NO_CACHE } from '@userconfig'
-import { getCached, logCache, setPermanent } from '../util/redis'
-import { reportSourceIssue } from '../util/sentry'
-import { fromBundled } from './bundled/fallback'
-import { fetchGovernance, governanceUrl, type GovernanceSource, type Percentiles } from './upstream/governance'
+import type { DataSet } from '@server/types'
 
-const cacheGovernance = async (source: GovernanceSource) => {
-  const key = governanceUrl(source)
-  logCache('fetching', key)
+import logger from '../util/logger'
+import { dataSetFromBundled } from './bundled/fallback'
+import { governanceLevel } from './levels'
+import { getStoredDataSet, refreshDataSet } from './refresh'
+import { fetchGovernance, type GovernanceSource } from './upstream/governance'
+
+export const refreshGovernance = (source: GovernanceSource, options?: { force?: boolean }) =>
+  refreshDataSet(source, () => fetchGovernance(source), governanceLevel, options)
+
+export const cacheWorldbankIndicators = async () => {
+  await refreshGovernance('corruption')
+  await refreshGovernance('stability')
+}
+
+// CI reads the mock directly, the refresh guard would compare it with the real bundled data
+const fetchLive = async (source: GovernanceSource) => {
   try {
-    const percentiles = await fetchGovernance(source)
-    await setPermanent(key, percentiles)
-    return percentiles
+    return await fetchGovernance(source)
   } catch (error) {
-    reportSourceIssue(source, `Refresh failed: ${(error as Error).message}`)
+    logger.warn(`Governance fetch failed: ${(error as Error).message}`)
     return null
   }
 }
 
-export const cacheWorldbankIndicators = async () => {
-  await cacheGovernance('corruption')
-  await cacheGovernance('stability')
-}
+const getDataSet = async (source: GovernanceSource): Promise<DataSet> =>
+  (NO_CACHE ? await fetchLive(source) : await getStoredDataSet(source)) ?? dataSetFromBundled(source)
 
-const getPercentiles = async (source: GovernanceSource) => {
-  const percentiles = NO_CACHE ? await cacheGovernance(source) : await getCached<Percentiles>(governanceUrl(source))
-  return percentiles ?? fromBundled(source)
-}
-
-const riskLevel = (percentile: number) => {
-  if (percentile < 100 / 3) {
-    return 3
-  }
-  if (percentile < 200 / 3) {
-    return 2
-  }
-  return 1
-}
-
-const getCountryIndicator = async (countryCode: string | undefined, source: GovernanceSource) => {
-  const percentile = countryCode ? (await getPercentiles(source))[countryCode] : undefined
-
-  return percentile === undefined ? null : riskLevel(percentile)
-}
+const getCountryIndicator = async (countryCode: string | undefined, source: GovernanceSource) =>
+  countryCode ? governanceLevel((await getDataSet(source)).values[countryCode]) : null
 
 export const getGovernanceRisks = async (countryCode: string | undefined) => ({
   corruption: await getCountryIndicator(countryCode, 'corruption'),

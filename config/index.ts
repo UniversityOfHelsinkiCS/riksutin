@@ -45,7 +45,8 @@ export const TESTER_EMAILS = JSON.parse(process.env.TESTER_EMAILS ?? '[]') as st
 export const SAFETY_LEVEL_BASE_URL = process.env.SAFETY_LEVEL_URL ?? 'https://um.fi'
 export const WORLDBANK_BASE_URL = process.env.WORLDBANK_URL ?? 'https://api.worldbank.org/v2'
 export const WORLDBANK_360_BASE_URL = process.env.WORLDBANK_360_URL ?? 'https://data360api.worldbank.org/data360'
-export const WORLDBANK_YEAR = process.env.WORLDBANK_YEAR ?? '2023'
+// empty means the newest year
+export const WORLDBANK_YEAR = process.env.WORLDBANK_YEAR ?? ''
 
 export const SANCTIONS_URL = process.env.SANCTIONS_URL ?? 'https://sanctionsmap.eu/api/v1/regime'
 export const UNIVERSITIES_URL = process.env.UNIVERSITIES_URL ?? 'https://whed.net/results_institutions.php'
@@ -55,6 +56,8 @@ export const ACADEMIC_FREEDOM_URL =
   process.env.ACADEMIC_FREEDOM_URL ??
   'https://ourworldindata.org/grapher/academic-freedom-index.csv?useColumnShortNames=true'
 export const WJP_BASE_URL = process.env.WJP_BASE_URL ?? 'https://worldjusticeproject.org/rule-of-law-index'
+
+export const SLACK_WEBHOOK = process.env.SLACK_WEBHOOK ?? ''
 
 export const NO_CACHE = process.env.NO_CACHE === 'true'
 export const LOG_CACHE = process.env.LOG_CACHE === 'true'

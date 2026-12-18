@@ -2,7 +2,7 @@
 import { cacheSafetyLevel } from './safetyLevel'
 import { cacheUniversityData, normalizeCountryName } from './whed/countryUniversities'
 import { getCountryData } from './worldbank/util'
-import { reportSourceIssue } from '../util/sentry'
+import { recordRun } from './status'
 
 // most countries have universities in WHED, far fewer means its page has changed
 const MIN_WITH_UNIVERSITIES = 100
@@ -21,6 +21,7 @@ export const buildIndividualCountryCaches = async () => {
     safetyLevel: [] as string[],
     universities: [] as string[],
   }
+  const universityErrors: Record<string, string> = {}
   let withUniversities = 0
 
   for (const { iso2Code: code, name } of countries) {
@@ -35,29 +36,21 @@ export const buildIndividualCountryCaches = async () => {
         withUniversities++
       }
     } catch (error) {
-      failed.universities.push(`${code}: ${(error as Error).message}`)
+      failed.universities.push(code)
+      universityErrors[code] = (error as Error).message
     }
 
     await sleep(100)
   }
 
-  console.log('failed:', failed)
+  console.log('failed:', failed, universityErrors)
 
-  // nothing fails normally, so any failure is worth one alert per run
-  for (const [source, failedCodes] of Object.entries(failed) as [keyof typeof failed, string[]][]) {
-    if (failedCodes.length > 0) {
-      reportSourceIssue(source, `${source} refresh failed for ${failedCodes.length}/${countries.length} countries`, {
-        failedCodes,
-      })
-    }
-  }
-
-  if (withUniversities < MIN_WITH_UNIVERSITIES) {
-    reportSourceIssue(
-      'universities',
-      `only ${withUniversities}/${countries.length} countries have universities, WHED may have changed`
-    )
-  }
+  await recordRun('safetyLevel', { failedCodes: failed.safetyLevel })
+  const tooFew =
+    withUniversities < MIN_WITH_UNIVERSITIES
+      ? new Error(`only ${withUniversities}/${countries.length} countries have universities, WHED may have changed`)
+      : undefined
+  await recordRun('universities', { error: tooFew, failedCodes: failed.universities })
 
   console.log('caching country data: done')
   return failed

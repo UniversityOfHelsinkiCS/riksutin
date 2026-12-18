@@ -42,5 +42,19 @@ export const ruleOfLawLevel: ToLevel = score => {
   return 1
 }
 
+// percentile ranks, see upstream/governance.ts
+export const governanceLevel: ToLevel = percentile => {
+  if (percentile === undefined) {
+    return null
+  }
+  if (percentile < 100 / 3) {
+    return 3
+  }
+  if (percentile < 200 / 3) {
+    return 2
+  }
+  return 1
+}
+
 export const getLevel = (values: DataSet['values'], iso3: string | undefined, toLevel: ToLevel) =>
   toLevel(iso3 ? values[iso3] : undefined)

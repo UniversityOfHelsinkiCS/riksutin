@@ -1,13 +1,12 @@
-import { Op } from 'sequelize'
 import type { CountryData } from '@types'
 import { Entry } from '@dbmodels'
-import { EXPIRATION_TIME_MS } from '@common/entryStates'
 import logger from '../../logger'
 import { reportDataIssue } from '../../sentry'
 import { getFillerRecipients } from '../../control_raport_check'
 import scheduleCronJob from '../schedule'
 import createRiskData, { appendHistorySnapshot } from '../../algorithm/riskData'
 import sendAlertEmail from './sendAlertEmail'
+import { reEvaluatedEntriesWhere } from './reEvaluatedEntries'
 
 const COUNTRY_FACTORS = [
   'corruption',
@@ -73,12 +72,7 @@ const reEvaluateEntry = async (entry: Entry) => {
 
 const run = async () => {
   logger.info('Recalculating data')
-  const entries = await Entry.findAll({
-    where: {
-      testVersion: false,
-      createdAt: { [Op.gt]: new Date(Date.now() - EXPIRATION_TIME_MS) },
-    },
-  })
+  const entries = await Entry.findAll({ where: reEvaluatedEntriesWhere() })
   const skipped: number[] = []
   const failed: number[] = []
   for (const entry of entries) {

@@ -13,7 +13,7 @@ import { academicFreedomLevel, getLevel, hdiLevel, ruleOfLawLevel } from '../dat
 import { getWarnings } from '../services/warning'
 import { cacheCountryData } from '../data/worldbank/util'
 import adminHandler from '../middleware/admin'
-import { getGovernanceRisks } from '../data/worldbank_api'
+import { cacheWorldbankIndicators, getGovernanceRisks } from '../data/worldbank_api'
 import { buildIndividualCountryCaches } from '../data/per_country_cache'
 
 export const getCountryData = async (code: string | undefined): Promise<CountryData | null> => {
@@ -119,6 +119,7 @@ countryRouter.get('/:code/new', async (req, res) => {
 countryRouter.get('/cache/flush', adminHandler, async (req, res) => {
   await cacheSanctionsData()
   await cacheCountryData()
+  await cacheWorldbankIndicators()
 
   return res.status(200).send({ status: 'OK' })
 })

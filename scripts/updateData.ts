@@ -5,14 +5,14 @@ import type { DataSet } from '@server/types'
 
 import { getBundled, getLiveBundled, type BundledSource, type LiveBundledSource } from '../src/server/data/bundled'
 import { diffLevels } from '../src/server/data/levelDiff'
-import { liveSources, yearlySources } from '../src/server/data/upstream'
+import { dataSetSources, liveSources } from '../src/server/data/upstream'
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
 const target = args.find(arg => !arg.startsWith('--'))
-const yearlyNames = Object.keys(yearlySources) as BundledSource[]
+const dataSetNames = Object.keys(dataSetSources) as BundledSource[]
 const liveNames = Object.keys(liveSources) as LiveBundledSource[]
-const names: string[] = [...yearlyNames, ...liveNames]
+const names: string[] = [...dataSetNames, ...liveNames]
 
 if (!target || (target !== 'all' && !names.includes(target))) {
   console.error(`Usage: npm run data:update -- <${[...names, 'all'].join('|')}> [--dry-run]`)
@@ -34,8 +34,8 @@ const write = (source: string, data: unknown) => {
   console.log(`  wrote ${file}`)
 }
 
-const updateYearly = async (source: BundledSource) => {
-  const { fetch, toLevel } = yearlySources[source]
+const updateDataSet = async (source: BundledSource) => {
+  const { fetch, toLevel } = dataSetSources[source]
   const old = getBundled(source)
   const next = await fetch()
   const { changed, added, removed, share } = diffLevels(old.values, next.values, toLevel)
@@ -56,7 +56,7 @@ const updateYearly = async (source: BundledSource) => {
   write(source, { ...next, values: sortedKeys(next.values) })
 }
 
-// countries and sanctions have no levels, governance gets level diffs with its refresh pipeline
+// countries and sanctions have no levels
 const updateLive = async (source: LiveBundledSource) => {
   const { fetch, codes } = liveSources[source]
   const data = await fetch()
@@ -76,15 +76,15 @@ const updateLive = async (source: LiveBundledSource) => {
     console.log(`  removed: ${removed.join(', ')}`)
   }
 
-  write(source, Array.isArray(data) ? data : sortedKeys(data as Record<string, number>))
+  write(source, data)
 }
 
 const main = async () => {
   let failed = false
   for (const source of target === 'all' ? names : [target as string]) {
     try {
-      if (yearlyNames.includes(source as BundledSource)) {
-        await updateYearly(source as BundledSource)
+      if (dataSetNames.includes(source as BundledSource)) {
+        await updateDataSet(source as BundledSource)
       } else {
         await updateLive(source as LiveBundledSource)
       }
