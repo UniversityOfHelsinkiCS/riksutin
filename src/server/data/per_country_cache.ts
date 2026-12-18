@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import { cacheSafetyLevel } from './safetyLevel'
 import { cacheUniversityData, normalizeCountryName } from './whed/countryUniversities'
-import { getCountryData } from './worldbank/util'
+import { getCountries } from '../services/countries'
 import { recordRun } from './status'
 
 // most countries have universities in WHED, far fewer means its page has changed
@@ -14,7 +14,7 @@ const sleep = (ms: number) => {
 export const buildIndividualCountryCaches = async () => {
   console.log('Caching country data: started')
 
-  const countries = await getCountryData()
+  const countries = await getCountries()
   console.log('No of countries', countries.length)
 
   const failed = {
