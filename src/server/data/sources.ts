@@ -35,6 +35,7 @@ const governanceUrl = (indicator: string) =>
   `${WORLDBANK_360_BASE_URL}/data?DATABASE_ID=WB_WDI&INDICATOR=${indicator}&TIME_PERIOD=<year>&UNIT_MEASURE=SCORE&skip=0`
 
 const refresh = 'then press Refresh in the country data table at /admin/debug.'
+const refreshPerCountry = 'then press Refresh on "Per-country data" at /admin/debug.'
 
 const hdiUrl = `${HDR_BASE_URL}/<year>_HDR/HDR<yy>_Composite_indices_complete_time_series.csv`
 const ruleOfLawUrl = `${WJP_BASE_URL}/data/<year>.csv`
@@ -103,14 +104,14 @@ const list: Source[] = [
     label: 'Travel safety level',
     url: safetyLevelUrl,
     kind: 'live',
-    howToFix: `Safety level refresh failed; the last known levels are still in use. Check that ${safetyLevelUrl} still returns the travel advisory RSS feed, fix \`src/server/data/safetyLevel.ts\`, ${refresh}`,
+    howToFix: `Safety level refresh failed; the last known levels are still in use. Check that ${safetyLevelUrl} still returns the travel advisory RSS feed, fix \`src/server/data/safetyLevel.ts\`, ${refreshPerCountry}`,
   },
   {
     name: 'universities',
     label: 'Universities (WHED)',
     url: UNIVERSITIES_URL,
     kind: 'live',
-    howToFix: `University list refresh failed; the last known lists are still in use. Check that a POST to ${UNIVERSITIES_URL} with \`Chp1=<country>\` still returns results, fix \`src/server/data/whed/countryUniversities.ts\`, ${refresh} If WHED really lists no universities for a country any more, delete the key \`${UNIVERSITIES_URL}?country=<name>\` from the \`caches\` table and Redis; the next refresh stores the empty list.`,
+    howToFix: `University list refresh failed; the last known lists are still in use. Check that a POST to ${UNIVERSITIES_URL} with \`Chp1=<country>\` still returns results, fix \`src/server/data/whed/countryUniversities.ts\`, ${refreshPerCountry} If WHED really lists no universities for a country any more, delete the key \`${UNIVERSITIES_URL}?country=<name>\` from the \`caches\` table and Redis; the next refresh stores the empty list.`,
   },
 ]
 
