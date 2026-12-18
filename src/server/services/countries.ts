@@ -1,9 +1,9 @@
-import { getCountryData } from '../data/worldbank/util'
+import { extraCountries } from '@common/countryLists'
 
-const EXTRA_COUNTRIES = [{ id: 'TWN', name: 'Taiwan', iso2Code: 'TW' }]
+import { getCountryData } from '../data/worldbank/util'
 
 export const getCountries = async () => {
   const countries = await getCountryData()
-  const extraToAdd = EXTRA_COUNTRIES.filter(e => !countries.some(c => c.iso2Code === e.iso2Code))
+  const extraToAdd = extraCountries.filter(e => !countries.some(c => c.iso2Code === e.iso2Code))
   return [...countries, ...extraToAdd]
 }

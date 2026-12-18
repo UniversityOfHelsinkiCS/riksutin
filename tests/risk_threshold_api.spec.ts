@@ -49,7 +49,7 @@ test.describe('dryrun state and parts calculation', () => {
 
   test('high total risk triggers PENDING with total part', async () => {
     // Afghanistan with mid-range settings → country + total risk level 3 → PENDING
-    // Afghanistan code (AF) is not in HIGH_RISK_COUNTRY_CODES (BY, IL, RU)
+    // Afghanistan code (AF) is not in highRiskControlCountries (BY, IL, RU)
     const result = await dryrun({
       ...baseData,
       '8': 'Afghanistan',
@@ -87,7 +87,7 @@ test.describe('dryrun state and parts calculation', () => {
   })
 
   test('high-risk country code (Belarus) triggers PENDING with highRiskCountry part', async () => {
-    // Belarus (BY) is in HIGH_RISK_COUNTRY_CODES regardless of risk level
+    // Belarus (BY) is in highRiskControlCountries regardless of risk level
     const result = await dryrun({
       ...baseData,
       '8': 'Belarus',

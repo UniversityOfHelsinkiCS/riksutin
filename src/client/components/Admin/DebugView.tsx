@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { invalidateDataStatus } from '../../hooks/useDataStatus'
 import DataStatus from './DataStatus'
+import HandMaintainedLists from './HandMaintainedLists'
 
 // in the order "Refresh all" runs them: high risk is calculated from the data before it
 const CACHES = [
@@ -358,6 +359,7 @@ const AdminDebugView = () => {
             ))}
           </tbody>
         </table>
+        <HandMaintainedLists />
       </div>
     </div>
   )

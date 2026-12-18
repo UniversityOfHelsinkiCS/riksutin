@@ -1,6 +1,6 @@
 import type { RiskPartsData } from '@types'
 
-const HIGH_RISK_COUNTRY_CODES = ['IL', 'RU', 'BY']
+import { highRiskControlCountries } from './countryLists'
 
 export const getRiskParts = (data: RiskPartsData): string[] => {
   const parts: string[] = []
@@ -31,7 +31,7 @@ export const getRiskParts = (data: RiskPartsData): string[] => {
   }
 
   const allCountries = [...(data.country ?? []), ...(data.multilateralCountries ?? [])]
-  if (allCountries.some(c => HIGH_RISK_COUNTRY_CODES.includes(c.code))) {
+  if (allCountries.some(c => highRiskControlCountries.includes(c.code))) {
     parts.push('riskComponent:highRiskCountry')
   }
 

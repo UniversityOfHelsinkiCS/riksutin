@@ -213,11 +213,15 @@ The level is calculated by calculating an average level of all risks and roundin
 
 ### countryLists.ts
 
-This file in `src/common` contains static lists of country codes, reviewed by hand:
+[countryLists.ts](../src/common/countryLists.ts) in `src/common` holds every country list kept by hand. Nothing refreshes them.
 
 - `euCountries` and `eeaCountries` (EU plus Iceland, Liechtenstein and Norway), used for GDPR risk
 - `adequateProtectionCountries`, used for GDPR risk: based on the European Commission's [adequacy decisions](https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en)
-- `globalNorthCountries` and `globalSouthCountries` (from [globalsouth.json](../src/server/data/globalsouth.json)). The global south list only adds a text in the results.
+- `globalSouthCountries`, from [globalSouth.json](../src/common/globalSouth.json). It only adds a text in the results.
+- `highRiskControlCountries`: entries with these countries go to control. A team decision.
+- `extraCountries`: countries the World Bank list leaves out (Taiwan), added to the selectable countries. A team decision.
+
+Each list has its source and the date it was last checked next to its codes. They are shown under "Hand-maintained lists" at `/admin/debug`, where the countries on each list can be opened for comparison. When you check a list against its source, set its `lastChecked` to that day, even if nothing changed.
 
 ---
 

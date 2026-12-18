@@ -83,6 +83,7 @@ test.describe('data refresh', () => {
     const table = page.getByTestId('data-status-table')
     await expect(table).toBeVisible()
     await expect(table).toContainText('Human Development Index')
+    await expect(page.getByTestId('hand-maintained-lists')).toContainText('adequateProtectionCountries')
   })
 
   test('an unknown source is not found', async () => {
