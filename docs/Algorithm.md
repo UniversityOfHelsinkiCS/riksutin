@@ -14,28 +14,7 @@ This app contains an algorithm that calculates different risks for the project b
 
 `Country` includes all the country risks. These risks are based on the country the user has selected. It is a simple key-value object where the key is a title of the risk and value is either a risk level (a number from 1 to 3) or some other value if it requires information from the survey before it can be converted to a risk level.
 
-The object includes the following data. The source for data is in the brackets:
-
-- Countries [Old worldbank API](https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries)
-- Academic freedom, year used 2024
-  - source https://v-dem.net/data/the-v-dem-dataset/
-  - V-Dem Core, field v2xca_academ
-- Corruption and Political stability, [Worldbank API](https://data360.worldbank.org/en/api#/Data/get_data360_data)
-  - current data from 2023, defined with env WORLDBANK_YEAR
-  - available indicators: https://data360api.worldbank.org/data360/indicators?datasetId=WB_WDI
-  - parameters for indicator https://data360api.worldbank.org/data360/disaggregation?datasetId=WB_WDI&indicatorId=WB_WDI_CC_PER_RNK
-  - example query https://data360api.worldbank.org/data360/data?DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_PV_PER_RNK&REF_AREA=AUT&TIME_PERIOD=2023&UNIT_MEASURE=RANK&skip=0
-- Human development index [API](https://hdrdata.org/api/CompositeIndices/query?apikey=KEY_HERE&year=2023) current data 2023
-  - bundled data in [hdi.json](../src/server/data/bundled/hdi.json)
-  - for data, see
-    - https://hdr.undp.org/data-center/human-development-index#/indicies/HDI
-    - https://hdrdata.org/api/CompositeIndices/query?apikey=KEY_HERE&year=2023
-    - https://hdr.undp.org/sites/default/files/2023-24_HDR/HDRO_data_api_manual.pdf
-- Safety level ([Ministry for Foreign Affairs of Finland's matkustustiedotteet](https://um.fi/o/rss?dctype=matkustustiedotteet), RSS feed)
-- Sanctions ([EU sanctions map API](https://sanctionsmap.eu/api/v1/regime))
-- Rule of Law ([JSON](../src/server/data/bundled/ruleOfLaw.json)) https://worldjusticeproject.org/, current data 2024
-  - go to https://worldjusticeproject.org/rule-of-law-index/global/2024/table open network tab, there is 2024.csv and other years
-- Universities ([WHED](https://whed.net/results_institutions.php), scraper)
+Where this data comes from and how it stays current is described in [Country data](#country-data). GDPR risk comes from the static lists in [countryLists.ts](#countryliststs).
 
 Risk levels of sanctions, safety level, and universities are calculated based on the form data.
 
@@ -60,6 +39,74 @@ The app can recalculate the risks. This action is triggered in two occasions:
 2. A cron job recalculates them once a week
 
 The recalculated data is saved to `UpdatedData`. It is an array of objects, and one object contains the same properties as `RiskData` and additionally `createdAt` string.
+
+## Country data
+
+Every source has one entry in the registry [sources.ts](../src/server/data/sources.ts): its upstream URL, how old its data may get (`maxAgeYears`) and `howToFix`, the instructions that Sentry reports and the admin page show when its refresh fails.
+
+### Sources
+
+| Source                          | What                                                                                                                            | Upstream                                                                                                                                                   | Read from                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Country list                    | The countries users can select                                                                                                  | [World Bank API v2](https://api.worldbank.org/v2/countries?per_page=1000&format=json)                                                                      | Redis → Postgres → bundled |
+| Corruption, political stability | World Bank governance indicators `WB_WDI_GOV_WGI_CC_SC` and `WB_WDI_GOV_WGI_PV_SC`, the newest year with at least 150 countries | [World Bank Data360 API](https://data360.worldbank.org/en/api)                                                                                             | Redis → Postgres → bundled |
+| Human development index         | UNDP HDI rank                                                                                                                   | [HDR composite indices CSV](https://hdr.undp.org/data-center/documentation-and-downloads), `<year>_HDR/HDR<yy>_Composite_indices_complete_time_series.csv` | Redis → Postgres → bundled |
+| Academic freedom                | V-Dem `v2xca_academ`, through Our World in Data                                                                                 | [OWID CSV](https://ourworldindata.org/grapher/academic-freedom-index)                                                                                      | Redis → Postgres → bundled |
+| Rule of law                     | WJP Rule of Law Index overall score, matched by ISO3                                                                            | [WJP CSV](https://worldjusticeproject.org/rule-of-law-index), `data/<year>.csv`                                                                            | Redis → Postgres → bundled |
+| Sanctions                       | EU sanctions regimes                                                                                                            | [EU sanctions map API](https://sanctionsmap.eu/api/v1/regime)                                                                                              | Redis → Postgres → bundled |
+| Safety level                    | Travel advisories of the Ministry for Foreign Affairs of Finland                                                                | [um.fi RSS](https://um.fi/o/rss?dctype=matkustustiedotteet), per country                                                                                   | Redis → Postgres → null    |
+| Universities                    | Universities in [WHED](https://whed.net/results_institutions.php), scraped                                                      | whed.net, per country                                                                                                                                      | Redis → Postgres → null    |
+
+For the yearly files, the fetchers try this year first and then earlier years, and use the newest file they find.
+
+### Reading
+
+Requests never call an upstream API. They read Redis, then the `caches` table in Postgres (which refills Redis), then the bundled JSON in [src/server/data/bundled/](../src/server/data/bundled/). Serving the bundled file means both caches are empty, and it is reported to Sentry. Safety level and WHED have no bundled file, because a snapshot would mislead, so with empty caches they are null.
+
+With `NO_CACHE=true` (CI only), the live sources fetch upstream on every request (the CI mock), and the yearly sources read the bundled files directly so that the tests stay deterministic.
+
+### Refreshing
+
+- **Cron**: every Friday at 18:15 (Helsinki time), `refreshExternalDataCache` in [cache.ts](../src/server/util/cron/cache.ts) refreshes every source, including safety levels and WHED for each country.
+- **Startup**: if any source has no stored copy, the same refresh runs in the background.
+- **Admin page** `/admin/debug`: the "Country data" table shows each source's status (last checked, last success, last error, `howToFix`) and has a Refresh button per source. Safety level and WHED have no button there; they are refreshed together by the "Per-country data" row below the table.
+
+Updates apply automatically. Datasets with risk levels (HDI, academic freedom, rule of law, corruption and stability) go through `refreshDataSet` in [refresh.ts](../src/server/data/refresh.ts):
+
+1. Fetch the newest year and validate it (country count, value range, the levels of a few anchor countries).
+2. Reject a year older than the stored one, which means the newest file has moved or vanished.
+3. Reject the update if more than 25% of countries would change level. Real yearly updates change 5–13%.
+4. Store it, and notify Slack.
+
+A failure at any step keeps the data in use. On Monday, the risk re-evaluation recalculates existing entries with the new data, and risk-rise emails may follow.
+
+### Notifications
+
+- **Slack**, for information only, through `SLACK_WEBHOOK`. It is set in production only; without it the message is only logged. Messages:
+  - a dataset got a new year or changed levels: the old and new year, how many countries changed level (up to 10 named), and how many existing entries are in those countries
+  - the set of sanctioned countries changed
+- **Sentry**, for problems someone has to fix. Production only, one issue per source, with the source's `howToFix`. Reports:
+  - a failed refresh. When the source can't be reached, it is reported only if the previous run failed too. Bad data is reported right away.
+  - data older than `maxAgeYears`
+  - a request served from the bundled file
+  - per-country safety level or WHED failures for the same country two runs in a row, or WHED universities for fewer than 100 countries
+
+### When someone has to act
+
+- **A Sentry report**: follow its `howToFix`, then press Refresh on that source's row (or on "Per-country data").
+- **A refresh rejected by the 25% guard** (`lastErrorKind` `'guard'`, explained on the admin row): this usually means the parser read the new data wrong, so fix it in [src/server/data/upstream/](../src/server/data/upstream/). If the change is real, use Force refresh on that row of the Country data table. Force skips only this guard.
+- **A stale dataset**: upstream has probably published its newest year at a new URL. Find it, update the URL in `sources.ts` or its env variable, and refresh.
+
+### Configuration
+
+- `SLACK_WEBHOOK`: Slack incoming webhook, production only.
+- `WORLDBANK_YEAR`: optional, pins the governance year. Empty means the newest year.
+- Upstream URL overrides in [config/index.ts](../config/index.ts): `WORLDBANK_URL`, `WORLDBANK_360_URL`, `HDR_BASE_URL`, `ACADEMIC_FREEDOM_URL`, `WJP_BASE_URL`, `SANCTIONS_URL`, `SAFETY_LEVEL_URL`, `UNIVERSITIES_URL`. CI points them at the mock in `data_source_mock/`.
+- `NO_CACHE`: `true` in CI only (`cienv`).
+
+### Bundled fallbacks
+
+`npm run data:update -- <source>` downloads a source and rewrites `src/server/data/bundled/<source>.json`. It prints the level changes; `all` updates every source, and `--dry-run` writes nothing. The sources are `hdi`, `academicFreedom`, `ruleOfLaw`, `corruption`, `stability`, `countries` and `sanctions`. The files only matter when the caches are empty, so commit fresh ones now and then.
 
 ## Structure
 
@@ -166,7 +213,11 @@ The level is calculated by calculating an average level of all risks and roundin
 
 ### countryLists.ts
 
-This file contains static lists of country codes used in the algorithm. There are four lists: `euCountries`, `eeaCountries`, `adequateProtectionCountries` and `globalNorthCountries`
+This file in `src/common` contains static lists of country codes, reviewed by hand:
+
+- `euCountries` and `eeaCountries` (EU plus Iceland, Liechtenstein and Norway), used for GDPR risk
+- `adequateProtectionCountries`, used for GDPR risk: based on the European Commission's [adequacy decisions](https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en)
+- `globalNorthCountries` and `globalSouthCountries` (from [globalsouth.json](../src/server/data/globalsouth.json)). The global south list only adds a text in the results.
 
 ---
 
