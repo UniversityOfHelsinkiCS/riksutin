@@ -7,6 +7,9 @@ export type Sanction = { country_code: string; has_lists: boolean }
 // countries that have had EU sanction regimes for years
 const WELL_KNOWN = ['AF', 'BY', 'CN']
 
+export const sanctionedCodes = (sanctions: Sanction[]) =>
+  Array.from(new Set(sanctions.filter(s => s.has_lists).map(s => s.country_code)))
+
 export const fetchSanctions = async (): Promise<Sanction[]> => {
   const url = SANCTIONS_URL
   const response = await fetchOk('sanctions', url)

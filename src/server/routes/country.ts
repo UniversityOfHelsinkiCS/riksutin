@@ -8,8 +8,12 @@ import fetchSafetyLevelData from '../data/safetyLevel'
 import getCountryUniversities from '../data/whed/countryUniversities'
 import fetchSanctionsData, { cacheSanctionsData } from '../data/sanctions/sanctionsMap'
 import { getCountries } from '../services/countries'
-import { getBundled } from '../data/bundled'
-import { academicFreedomLevel, getLevel, hdiLevel, ruleOfLawLevel } from '../data/levels'
+import { getYearlyRisks, refreshYearly } from '../data/yearly'
+import { refreshers } from '../data/refreshers'
+import { getStoredDataSet } from '../data/refresh'
+import { getStatus } from '../data/status'
+import type { SourceName } from '../data/sources'
+import { isBundledSource } from '../data/bundled'
 import { getWarnings } from '../services/warning'
 import { cacheCountryData } from '../data/worldbank/util'
 import adminHandler from '../middleware/admin'
@@ -28,12 +32,10 @@ export const getCountryData = async (code: string | undefined): Promise<CountryD
 
   const { corruption, stability } = await getGovernanceRisks(countryId)
 
-  const hci = getLevel(getBundled('hdi').values, countryId, hdiLevel)
+  const { hci, ruleOfLaw, academicFreedom } = await getYearlyRisks(countryId)
   const safetyLevel = await fetchSafetyLevelData(code)
   const universities = await getCountryUniversities(name)
   const sanctions = await fetchSanctionsData(code)
-  const ruleOfLaw = getLevel(getBundled('ruleOfLaw').values, countryId, ruleOfLawLevel)
-  const academicFreedom = getLevel(getBundled('academicFreedom').values, countryId, academicFreedomLevel)
 
   return {
     name,
@@ -120,8 +122,27 @@ countryRouter.get('/cache/flush', adminHandler, async (req, res) => {
   await cacheSanctionsData()
   await cacheCountryData()
   await cacheWorldbankIndicators()
+  await refreshYearly('hdi')
+  await refreshYearly('academicFreedom')
+  await refreshYearly('ruleOfLaw')
 
   return res.status(200).send({ status: 'OK' })
+})
+
+// the year in use, so callers can see a failed refresh kept the old data
+const storedYear = async (source: SourceName) =>
+  isBundledSource(source) ? ((await getStoredDataSet(source))?.year ?? null) : undefined
+
+countryRouter.post('/data/:source/refresh', adminHandler, async (req, res) => {
+  const source = req.params.source as SourceName
+  const refresh = Object.keys(refreshers).includes(source) ? refreshers[source] : undefined
+  if (!refresh) {
+    return res.status(404).send({ error: `No refresh for source ${source}` })
+  }
+
+  await refresh({ force: req.body?.force === true })
+
+  return res.status(200).send({ source, status: await getStatus(source), year: await storedYear(source) })
 })
 
 countryRouter.get('/cache/debug', adminHandler, async (req, res) => {

@@ -9,6 +9,8 @@ const BROKEN_COUNTRIES = process.env.BROKEN_COUNTRIES || false
 const BROKEN_INDICATORS = process.env.BROKEN_INDICATORS || false
 const BROKEN_UNIVERSITIES = process.env.BROKEN_UNIVERSITIES || false
 const BROKEN_UM = process.env.BROKEN_UM | false
+// the tests break and fix this one at runtime through /wjp/broken
+let brokenWjp = process.env.BROKEN_WJP || false
 
 let sentMail = []
 
@@ -134,6 +136,44 @@ app.get('/um/o/rss', async (req, res) => {
   return res.send(xml)
 })
 
+// the fixtures are the real newest files, trimmed to the columns the fetchers read
+const HDR_YEAR = '2026'
+const WJP_YEAR = '2026'
+
+app.get('/hdr/:dir/:file', async (req, res) => {
+  const { dir, file } = req.params
+  console.log('MOCK hdr', dir, file)
+  if (dir !== `${HDR_YEAR}_HDR` || file !== `HDR${HDR_YEAR.slice(2)}_Composite_indices_complete_time_series.csv`) {
+    return res.status(404).send('not found')
+  }
+
+  return res.type('text/csv').send(await fs.readFile('./data/hdr.csv'))
+})
+
+app.get('/owid/academic-freedom-index.csv', async (req, res) => {
+  console.log('MOCK owid academic freedom')
+  return res.type('text/csv').send(await fs.readFile('./data/academic-freedom-index.csv'))
+})
+
+app.get('/wjp/broken', async (req, res) => {
+  brokenWjp = req.query.status || false
+  console.log('MOCK wjp, broken set to', brokenWjp)
+  res.json({ brokenWjp })
+})
+
+app.get('/wjp/data/:file', async (req, res) => {
+  console.log('MOCK wjp', req.params.file)
+  if (brokenWjp && !req.query.ok) {
+    console.log('MOCK wjp, broken', brokenWjp)
+    return res.status(Number(brokenWjp)).send({ message: 'errored' })
+  }
+  if (req.params.file !== `${WJP_YEAR}.csv`) {
+    return res.status(404).send('not found')
+  }
+
+  return res.type('text/csv').send(await fs.readFile(`./data/wjp_${WJP_YEAR}.csv`))
+})
+
 app.listen(PORT, () => {
   console.log('MOCK started in port', PORT)
   console.log('BROKEN_SANCTIONS', BROKEN_SANCTIONS)
@@ -141,6 +181,7 @@ app.listen(PORT, () => {
   console.log('BROKEN_UNIVERSITIES', BROKEN_UNIVERSITIES)
   console.log('BROKEN_INDICATORS', BROKEN_INDICATORS)
   console.log('BROKEN_UM', BROKEN_UM)
+  console.log('BROKEN_WJP', brokenWjp)
 })
 
 process.on('SIGTERM', () => {

@@ -6,3 +6,6 @@ SANCTIONS_URL=http://mock:3000/sanctions
 UNIVERSITIES_URL=http://mock:3000/universities
 PATE_URL=http://mock:3000/pate
 NO_CACHE=true
+HDR_BASE_URL=http://mock:3000/hdr
+ACADEMIC_FREEDOM_URL=http://mock:3000/owid/academic-freedom-index.csv
+WJP_BASE_URL=http://mock:3000/wjp

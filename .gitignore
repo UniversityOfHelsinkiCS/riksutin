@@ -158,3 +158,4 @@ src/server/risk-assessment.pdf
 
 # exclusions here
 !src/server/data/ruleOfLaw/ruleOfLaw.csv
+!data_source_mock/data/*.csv

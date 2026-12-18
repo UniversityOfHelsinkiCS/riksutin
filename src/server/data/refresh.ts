@@ -7,6 +7,7 @@ import { notifySlack } from '../util/slack'
 import { plural } from '../util/plural'
 import { countReEvaluatedEntries } from '../util/cron/riskReEvaluation/reEvaluatedEntries'
 import { getBundled, type BundledSource } from './bundled'
+import { dataSetFromBundled } from './bundled/fallback'
 import { diffLevels, type LevelChange } from './levelDiff'
 import type { ToLevel } from './levels'
 import { sources } from './sources'
@@ -21,6 +22,10 @@ const LISTED_CHANGES = 10
 export const dataSetKey = (source: BundledSource) => `dataset:${source}`
 
 export const getStoredDataSet = (source: BundledSource) => getCached<DataSet>(dataSetKey(source))
+
+// what requests read; never fetches upstream
+export const readDataSet = async (source: BundledSource) =>
+  (await getStoredDataSet(source)) ?? dataSetFromBundled(source)
 
 const getCurrentDataSet = async (source: BundledSource) => (await getStoredDataSet(source)) ?? getBundled(source)
 

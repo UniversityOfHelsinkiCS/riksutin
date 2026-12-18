@@ -8,6 +8,7 @@ import { cacheCountryData, countriesKey } from '../../data/worldbank/util'
 import { cacheSanctionsData } from '../../data/sanctions/sanctionsMap'
 import { buildIndividualCountryCaches } from '../../data/per_country_cache'
 import { cacheWorldbankIndicators } from '../../data/worldbank_api'
+import { refreshYearly } from '../../data/yearly'
 import { dataSetKey } from '../../data/refresh'
 import { cacheHighRiskCountries } from './highRiskCountries/highRiskCountries'
 
@@ -16,6 +17,9 @@ const steps = {
   countries: cacheCountryData,
   sanctions: cacheSanctionsData,
   worldbank: cacheWorldbankIndicators,
+  hdi: () => refreshYearly('hdi'),
+  academicFreedom: () => refreshYearly('academicFreedom'),
+  ruleOfLaw: () => refreshYearly('ruleOfLaw'),
   perCountry: buildIndividualCountryCaches,
 }
 
@@ -35,7 +39,15 @@ export const refreshExternalDataCache = async () => {
   logger.info('cache refresh done')
 }
 
-const liveKeys = () => [countriesKey, dataSetKey('corruption'), dataSetKey('stability'), SANCTIONS_URL]
+const liveKeys = () => [
+  countriesKey,
+  dataSetKey('corruption'),
+  dataSetKey('stability'),
+  dataSetKey('hdi'),
+  dataSetKey('academicFreedom'),
+  dataSetKey('ruleOfLaw'),
+  SANCTIONS_URL,
+]
 
 // without a stored copy of every live source, requests would serve the bundled fallbacks
 export const warmUpCache = async () => {

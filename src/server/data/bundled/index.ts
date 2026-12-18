@@ -16,6 +16,8 @@ export type BundledSource = keyof typeof bundled
 
 export const getBundled = (source: BundledSource): DataSet => bundled[source]
 
+export const isBundledSource = (source: string): source is BundledSource => Object.keys(bundled).includes(source)
+
 // the last good data of the live sources, in the shape they are cached in
 export type LiveBundled = {
   countries: Country[]

@@ -4,7 +4,7 @@ import type { DataSet } from '@server/types'
 import logger from '../util/logger'
 import { dataSetFromBundled } from './bundled/fallback'
 import { governanceLevel } from './levels'
-import { getStoredDataSet, refreshDataSet } from './refresh'
+import { readDataSet, refreshDataSet } from './refresh'
 import { fetchGovernance, type GovernanceSource } from './upstream/governance'
 
 export const refreshGovernance = (source: GovernanceSource, options?: { force?: boolean }) =>
@@ -26,7 +26,7 @@ const fetchLive = async (source: GovernanceSource) => {
 }
 
 const getDataSet = async (source: GovernanceSource): Promise<DataSet> =>
-  (NO_CACHE ? await fetchLive(source) : await getStoredDataSet(source)) ?? dataSetFromBundled(source)
+  NO_CACHE ? ((await fetchLive(source)) ?? dataSetFromBundled(source)) : readDataSet(source)
 
 const getCountryIndicator = async (countryCode: string | undefined, source: GovernanceSource) =>
   countryCode ? governanceLevel((await getDataSet(source)).values[countryCode]) : null

@@ -7,7 +7,7 @@ import { fetchCountries } from './countries'
 import { fetchGovernance } from './governance'
 import { fetchHdi } from './hdi'
 import { fetchRuleOfLaw } from './ruleOfLaw'
-import { fetchSanctions } from './sanctions'
+import { fetchSanctions, sanctionedCodes } from './sanctions'
 
 // each fetch returns a validated dataset or throws
 export const dataSetSources: Record<BundledSource, { fetch: () => Promise<DataSet>; toLevel: ToLevel }> = {
@@ -28,7 +28,5 @@ const live = <T>(fetch: () => Promise<T>, codes: (data: T) => string[]): LiveSou
 // codes are what the update script compares: countries, or the sanctioned ones
 export const liveSources: Record<LiveBundledSource, LiveSource> = {
   countries: live(fetchCountries, countries => countries.map(c => c.id)),
-  sanctions: live(fetchSanctions, sanctions =>
-    Array.from(new Set(sanctions.filter(s => s.has_lists).map(s => s.country_code)))
-  ),
+  sanctions: live(fetchSanctions, sanctionedCodes),
 }
