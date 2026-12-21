@@ -102,7 +102,7 @@ export const organisationRisk = (resultData: FormValues) => {
   if (resultData.selectOrganisation) {
     return 1
   }
-  if (!resultData.selectOrganisation && resultData[24] === 'succefultCollaboration') {
+  if (!resultData.selectOrganisation && resultData[24] === 'successfulCollaboration') {
     return 2
   }
   if (!resultData.selectOrganisation && resultData[24] === 'noSuccessfulCollaboration') {

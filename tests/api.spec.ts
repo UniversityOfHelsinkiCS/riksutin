@@ -101,6 +101,7 @@ test.describe('api', () => {
       { id: 'economic', level: 3 },
       { id: 'economicScope', level: 3 },
       { id: 'ethical', level: 2 },
+      { id: 'organisation', level: 2 },
       { id: 'consortium', level: 3 },
       { id: 'total', level: 3 },
     ])

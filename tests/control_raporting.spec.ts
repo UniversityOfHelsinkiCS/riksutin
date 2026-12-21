@@ -366,7 +366,7 @@ test.describe('manual set-pending button', () => {
     const uniOptions = page.locator('.MuiAutocomplete-option')
     await uniOptions.first().click()
 
-    await page.locator('[data-cy="choice-select-succefultCollaboration"]').click()
+    await page.locator('[data-cy="choice-select-successfulCollaboration"]').click()
     await page.locator('[data-cy="choice-select-partner"]').click()
     await page.locator('[data-cy="choice-select-agreementDone"]').click()
 

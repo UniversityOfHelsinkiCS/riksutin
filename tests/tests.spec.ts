@@ -87,7 +87,7 @@ test.describe('a bilateral project', () => {
     await page.getByLabel('Valitse yliopisto').click()
     await page.getByRole('option', { name: 'Kardan University' }).click()
 
-    await page.locator('[data-cy="choice-select-succefultCollaboration"]').click()
+    await page.locator('[data-cy="choice-select-successfulCollaboration"]').click()
     await page.locator('[data-cy="choice-select-partner"]').click()
     await page.locator('[data-cy="choice-select-agreementDone"]').click()
 
@@ -295,7 +295,7 @@ test.describe('a bilateral project nonuniversity project with external funding',
       see https://github.com/UniversityOfHelsinkiCS/riksutin/blob/master/src/client/components/QuestionTypes/OrganisationSelect.tsx#L25
     */
 
-    await page.locator('[data-cy="choice-select-succefultCollaboration"]').click()
+    await page.locator('[data-cy="choice-select-successfulCollaboration"]').click()
     await page.locator('[data-cy="choice-select-partner"]').click()
     await page.locator('[data-cy="choice-select-agreementDone"]').click()
 
@@ -360,7 +360,7 @@ test.describe('editing an existing project', () => {
     await page.getByLabel('Valitse yliopisto').click()
     await page.getByRole('option', { name: 'Kardan University' }).click()
 
-    await page.locator('[data-cy="choice-select-succefultCollaboration"]').click()
+    await page.locator('[data-cy="choice-select-successfulCollaboration"]').click()
     await page.locator('[data-cy="choice-select-partner"]').click()
     await page.locator('[data-cy="choice-select-agreementDone"]').click()
 

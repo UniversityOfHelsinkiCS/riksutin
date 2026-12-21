@@ -933,7 +933,7 @@ const getQuestionData = (): Question[] => [
       type: 'singleChoice',
       options: [
         {
-          id: 'succefultCollaboration',
+          id: 'successfulCollaboration',
           label: 'successfulCollaboration',
           title: {
             fi: 'Kyllä',

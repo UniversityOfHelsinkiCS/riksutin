@@ -22,6 +22,7 @@ export const riskResponse = object => {
     'economicScope',
     'economicExchange',
     'ethical',
+    'organisation',
     'total',
     'university',
   ].sort()
