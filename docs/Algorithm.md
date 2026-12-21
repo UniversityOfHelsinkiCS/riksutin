@@ -86,7 +86,7 @@ A failure at any step keeps the data in use. On Monday, the risk re-evaluation r
   - a dataset got a new year or changed levels: the old and new year, how many countries changed level (up to 10 named), and how many existing entries are in those countries
   - the set of sanctioned countries changed
 - **Sentry**, for problems someone has to fix. Production only, one issue per source, with the source's `howToFix`. Reports:
-  - a failed refresh. When the source can't be reached, it is reported only if the previous run failed too. Bad data is reported right away.
+  - a failed refresh. A connection error, HTTP 5xx or 429 is retried once after 5 seconds. If the source still can't be reached, it is reported only if the previous run failed too. Bad data is reported right away.
   - data older than `maxAgeYears`
   - a request served from the bundled file
   - per-country safety level or WHED failures for the same country two runs in a row, or WHED universities for fewer than 100 countries

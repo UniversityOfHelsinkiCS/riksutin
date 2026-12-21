@@ -3,6 +3,7 @@ import { parse } from 'csv-parse/sync'
 import { sources, type SourceName } from '../sources'
 
 const PROBE_YEARS = 4
+const RETRY_DELAY_MS = 5000
 
 export const dataError = (source: SourceName, url: string, message: string) =>
   new Error(`${sources[source].label}: ${message} (${url})`)
@@ -22,12 +23,25 @@ export const today = () => new Date().toISOString().slice(0, 10)
 const reason = (error: Error & { cause?: { code?: string; message?: string } }) =>
   error.cause?.code ?? error.cause?.message ?? error.message
 
-const send = async (source: SourceName, url: string) => {
+const attempt = async (source: SourceName, url: string) => {
   try {
     return await fetch(url)
   } catch (error) {
     throw fetchError(source, url, `could not connect (${reason(error as Error)})`)
   }
+}
+
+const isTransient = (status: number) => status === 429 || status >= 500
+
+// one retry, so a short network blip doesn't fail the run
+const send = async (source: SourceName, url: string) => {
+  const first = await attempt(source, url).catch(() => null)
+  if (first && !isTransient(first.status)) {
+    return first
+  }
+  await first?.body?.cancel()
+  await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS))
+  return attempt(source, url)
 }
 
 export const fetchOk = async (source: SourceName, url: string) => {

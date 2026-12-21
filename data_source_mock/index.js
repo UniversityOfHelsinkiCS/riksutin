@@ -11,6 +11,8 @@ const BROKEN_UNIVERSITIES = process.env.BROKEN_UNIVERSITIES || false
 const BROKEN_UM = process.env.BROKEN_UM | false
 // the tests break and fix this one at runtime through /wjp/broken
 let brokenWjp = process.env.BROKEN_WJP || false
+// requests left before it recovers, unlimited when null
+let brokenWjpTimes = null
 
 let sentMail = []
 
@@ -157,14 +159,18 @@ app.get('/owid/academic-freedom-index.csv', async (req, res) => {
 
 app.get('/wjp/broken', async (req, res) => {
   brokenWjp = req.query.status || false
-  console.log('MOCK wjp, broken set to', brokenWjp)
-  res.json({ brokenWjp })
+  brokenWjpTimes = req.query.times ? Number(req.query.times) : null
+  console.log('MOCK wjp, broken set to', brokenWjp, 'times', brokenWjpTimes)
+  res.json({ brokenWjp, brokenWjpTimes })
 })
 
 app.get('/wjp/data/:file', async (req, res) => {
   console.log('MOCK wjp', req.params.file)
-  if (brokenWjp && !req.query.ok) {
+  if (brokenWjp && !req.query.ok && brokenWjpTimes !== 0) {
     console.log('MOCK wjp, broken', brokenWjp)
+    if (brokenWjpTimes !== null) {
+      brokenWjpTimes -= 1
+    }
     return res.status(Number(brokenWjp)).send({ message: 'errored' })
   }
   if (req.params.file !== `${WJP_YEAR}.csv`) {

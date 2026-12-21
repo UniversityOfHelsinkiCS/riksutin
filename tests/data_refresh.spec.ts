@@ -56,6 +56,16 @@ test.describe('data refresh', () => {
     expect(row.howToFix).toContain('Refresh')
   })
 
+  test('a source that fails once is retried', async () => {
+    await fetch(`${mockUrl}/wjp/broken?status=503&times=1`)
+    const response = await refresh('ruleOfLaw')
+    expect(response.status).toBe(200)
+
+    const row = await response.json()
+    expect(row.lastError).toBeUndefined()
+    expect(row.lastSuccessAt).toBe(row.lastCheckedAt)
+  })
+
   test('the status lists every source', async () => {
     const response = await fetch(`${baseUrl}/api/countries/data/status`)
     expect(response.status).toBe(200)
