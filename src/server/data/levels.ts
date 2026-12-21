@@ -2,10 +2,10 @@ import type { DataSet } from '@server/types'
 
 export type ToLevel = (value: number | undefined) => number | null
 
-// A missing country is kept at 3 on purpose
+// 4 is "Unknown": shown as "?" and left out of the average
 export const hdiLevel: ToLevel = rank => {
   if (rank === undefined) {
-    return 3
+    return 4
   }
   if (rank <= 64) {
     return 1
