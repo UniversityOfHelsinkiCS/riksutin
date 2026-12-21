@@ -109,8 +109,6 @@
     "previousFunding": "whether your unit, according to the notification, received previous funding from the same funder"
   },
   "countrySpecificTexts": {
-    "CN": "\n*In collaboration with P.R. China, it is imporant to take note of universities with close ties to Chinese military-industrial complex, and to either restrict collaboration, or commission a through risk assessment. Listing of these universities is available at https://unitracker.aspi.org.au/ Furthermore, it is worth noting the national recommendations concering China collaboration: https://okm.fi/en/-/recommendations-for-academic-cooperation-with-china*",
-    "RU": "\n\n**After the February 2022 attack by Russia to Ukraine, the University has issues restrictions to institutional collaboration with Russian and Belorussian organisations. Please acquaint yourself with these restrictions at: https://www.helsinki.fi/en/news/war-ukraine**",
     "globalSouth": "\n*Your partner is in the global south. In this type of collaboration, you should be aware of the ethical guidelines, specifically developed by the UniPID network and Finnish National Board on Research Integrity: https://www.unipid.fi/for-society/responsible-global-academic-partnerships/complementary-ethical-guidelines-for-global-south-academic-partnerships/*"
   },
   "results": {
