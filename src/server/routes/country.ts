@@ -25,19 +25,22 @@ export const getCountryData = async (code: string | undefined): Promise<CountryD
 
   const countries = await getCountries()
   const country = countries.find(country => country.iso2Code === code.toUpperCase())
-  const name = country?.name
-  const countryId = country?.id
+  // unknown codes would otherwise reach cache lookups and Sentry
+  if (!country) {
+    return null
+  }
+  const { iso2Code, name, id: countryId } = country
 
   const { corruption, stability } = await getGovernanceRisks(countryId)
 
   const { hci, ruleOfLaw, academicFreedom } = await getYearlyRisks(countryId)
-  const safetyLevel = await fetchSafetyLevelData(code)
+  const safetyLevel = await fetchSafetyLevelData(iso2Code)
   const universities = await getCountryUniversities(name)
-  const sanctions = await fetchSanctionsData(code)
+  const sanctions = await fetchSanctionsData(iso2Code)
 
   return {
     name,
-    code,
+    code: iso2Code,
     corruption,
     stability,
     hci,
